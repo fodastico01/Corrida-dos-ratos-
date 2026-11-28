@@ -6149,7 +6149,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games mascot">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · educational game, not investment advice</p>
-    <p class="titulo-versao">version v540</p>
+    <p class="titulo-versao">version v541</p>
   </div>`;
 }
 function render(){
@@ -7145,29 +7145,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Percentage of the balance">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Percentage of the balance">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">In the account: <span class="num">${fmt(c)}</span> · how much ${POR_COTA(al)?"use to buy shares":'save'}?</span>
-        <label for="valor" class="hint">Enter a percentage</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="E.g.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Enter an amount</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="E.g.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Choose a percentage of the account balance.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">The maximum is 100% of the balance.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">The maximum available is ${fmt(c)}. You entered ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'share':'shares'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt}% of the account (${fmt(c*bruto/100)}) doesn't buy 1 share of ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} doesn't buy 1 share of ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} stays in the checking account.</span>`;
 }
 function atualizarQtd(){
@@ -7485,7 +7486,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -7503,11 +7504,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Choose a percentage: 25%, 50%, 75%, 100% or type another.");
-        if(bp>100) return mostrarErro("The maximum is 100% of the account balance.");
+        if(bp<=0) return mostrarErro("Enter a value greater than zero.");
+        if(bp>max+0.004) return mostrarErro(`The maximum available is ${fmt(max)}. You entered ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("The checking account has no balance.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`With ${dec1(bp)}% of the balance you can't buy 1 share of ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`With ${fmt(bp)} of the balance you can't buy 1 share of ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Amount too small."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -12891,7 +12892,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascota de LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · juego educativo, no es asesoramiento de inversión</p>
-    <p class="titulo-versao">versión v540</p>
+    <p class="titulo-versao">versión v541</p>
   </div>`;
 }
 function render(){
@@ -13887,29 +13888,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt(),1)/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt(),1)/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'',1);
-  return `<div class="pct-chips" role="group" aria-label="Porcentaje del saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Porcentaje del saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'',1);
   return `<div class="campo">
         <span class="hint">En la cuenta: <span class="num">${fmt(c)}</span> · ¿cuánto ${POR_COTA(al)?"usar para comprar acciones":'save'}?</span>
-        <label for="valor" class="hint">Introduce un porcentaje</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Introduce un importe</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt(),1), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Elige un porcentaje del saldo de la cuenta.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">El máximo es el 100% del saldo.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">El máximo disponible es ${fmt(c)}. Introdujiste ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'acción':'acciones'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">El ${pt}% de la cuenta (${fmt(c*bruto/100)}) no compra 1 acción de ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">El ${fmt(bruto)} no compra 1 acción de ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} se queda en la cuenta corriente.</span>`;
 }
 function atualizarQtd(){
@@ -14227,7 +14229,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -14245,11 +14247,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Elige un porcentaje: 25%, 50%, 75%, 100% o escribe otro.");
-        if(bp>100) return mostrarErro("El máximo es el 100% del saldo de la cuenta.");
+        if(bp<=0) return mostrarErro("Introduce un valor mayor que cero.");
+        if(bp>max+0.004) return mostrarErro(`El máximo disponible es ${fmt(max)}. Introdujiste ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("La cuenta corriente no tiene saldo.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Con el ${dec1(bp)}% del saldo no puedes comprar 1 acción de ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Con el ${fmt(bp)} del saldo no puedes comprar 1 acción de ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Importe demasiado pequeño."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -19632,7 +19634,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascote da LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jogo educativo, não é aconselhamento de investimento</p>
-    <p class="titulo-versao">versão v540</p>
+    <p class="titulo-versao">versão v541</p>
   </div>`;
 }
 function render(){
@@ -20628,29 +20630,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Percentagem do saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Percentagem do saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Na conta: <span class="num">${fmt(c)}</span> · quanto ${POR_COTA(al)?"usar para comprar ações":'save'}?</span>
-        <label for="valor" class="hint">Indica uma percentagem</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Indica um valor</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Escolhe uma percentagem do saldo da conta.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">O máximo é 100% do saldo.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">O máximo disponível é ${fmt(c)}. Indicaste ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'ação':'ações'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt}% da conta (${fmt(c*bruto/100)}) não compra 1 ação de ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} não compra 1 ação de ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} ficam na conta à ordem.</span>`;
 }
 function atualizarQtd(){
@@ -20968,7 +20971,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -20986,11 +20989,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Escolhe uma percentagem: 25%, 50%, 75%, 100% ou escreve outra.");
-        if(bp>100) return mostrarErro("O máximo é 100% do saldo da conta.");
+        if(bp<=0) return mostrarErro("Indica um valor maior do que zero.");
+        if(bp>max+0.004) return mostrarErro(`O máximo disponível é ${fmt(max)}. Indicaste ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("A conta à ordem não tem saldo.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Com ${dec1(bp)}% do saldo não consegues comprar 1 ação de ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Com ${fmt(bp)} do saldo não consegues comprar 1 ação de ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Valor demasiado pequeno."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -26374,7 +26377,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascotte de LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jeu éducatif, pas un conseil en investissement</p>
-    <p class="titulo-versao">version v540</p>
+    <p class="titulo-versao">version v541</p>
   </div>`;
 }
 function render(){
@@ -27370,29 +27373,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Pourcentage du solde">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Pourcentage du solde">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Sur le compte : <span class="num">${fmt(c)}</span> · combien ${POR_COTA(al)?"à utiliser pour acheter des actions":'save'} ?</span>
-        <label for="valor" class="hint">Saisis un pourcentage</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. : 30"><span>%</span></div>
+        <label for="valor" class="hint">Saisis un montant</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. : 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Choisis un pourcentage du solde du compte.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">Le maximum est 100 % du solde.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">Le maximum disponible est ${fmt(c)}. Tu as saisi ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'action':'actions'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt} % du compte (${fmt(c*bruto/100)}) n'achète pas 1 action de ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} n'achète pas 1 action de ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} restent sur le compte courant.</span>`;
 }
 function atualizarQtd(){
@@ -27710,7 +27714,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -27728,11 +27732,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Choisis un pourcentage : 25 %, 50 %, 75 %, 100 % ou saisis-en un autre.");
-        if(bp>100) return mostrarErro("Le maximum est 100 % du solde du compte.");
+        if(bp<=0) return mostrarErro("Saisis une valeur supérieure à zéro.");
+        if(bp>max+0.004) return mostrarErro(`Le maximum disponible est ${fmt(max)}. Tu as saisi ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("Le compte courant n'a pas de solde.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Avec ${dec1(bp)} % du solde, tu ne peux pas acheter 1 action de ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Avec ${fmt(bp)} du solde, tu ne peux pas acheter 1 action de ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Montant trop petit."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -33116,7 +33120,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascotte di LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · gioco educativo, non è consulenza finanziaria</p>
-    <p class="titulo-versao">versione v540</p>
+    <p class="titulo-versao">versione v541</p>
   </div>`;
 }
 function render(){
@@ -34112,29 +34116,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Percentuale del saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Percentuale del saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Sul conto: <span class="num">${fmt(c)}</span> · quanto ${POR_COTA(al)?"usa per comprare azioni":'save'}?</span>
-        <label for="valor" class="hint">Inserisci una percentuale</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Es.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Inserisci un importo</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Es.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Scegli una percentuale del saldo del conto.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">Il massimo è il 100% del saldo.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">Il massimo disponibile è ${fmt(c)}. Hai inserito ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'azione':'azioni'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt}% del conto (${fmt(c*bruto/100)}) non compra 1 azione di ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} non compra 1 azione di ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} resta sul conto corrente.</span>`;
 }
 function atualizarQtd(){
@@ -34452,7 +34457,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -34470,11 +34475,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Scegli una percentuale: 25%, 50%, 75%, 100% o scrivine un'altra.");
-        if(bp>100) return mostrarErro("Il massimo è il 100% del saldo del conto.");
+        if(bp<=0) return mostrarErro("Inserisci un valore maggiore di zero.");
+        if(bp>max+0.004) return mostrarErro(`Il massimo disponibile è ${fmt(max)}. Hai inserito ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("Il conto corrente non ha saldo.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Con il ${dec1(bp)}% del saldo non puoi comprare 1 azione di ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Con il ${fmt(bp)} del saldo non puoi comprare 1 azione di ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Importo troppo piccolo."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -39858,7 +39863,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Maskottchen von LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · Lernspiel, keine Anlageberatung</p>
-    <p class="titulo-versao">Version v540</p>
+    <p class="titulo-versao">Version v541</p>
   </div>`;
 }
 function render(){
@@ -40854,29 +40859,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Prozentsatz des Saldos">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Prozentsatz des Saldos">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Auf dem Konto: <span class="num">${fmt(c)}</span> · wie viel ${POR_COTA(al)?"zum Kauf von Aktien verwenden":'save'}?</span>
-        <label for="valor" class="hint">Gib einen Prozentsatz ein</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Gib einen Betrag ein</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Wähle einen Prozentsatz des Kontosaldos.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">Das Maximum sind 100 % des Saldos.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">Das verfügbare Maximum ist ${fmt(c)}. Du hast ${fmt(bruto)} eingegeben.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'Aktie':'Aktien'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt} % des Kontos (${fmt(c*bruto/100)}) kaufen keine 1 Aktie von ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} kaufen keine 1 Aktie von ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} bleiben auf dem Girokonto.</span>`;
 }
 function atualizarQtd(){
@@ -41194,7 +41200,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -41212,11 +41218,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Wähle einen Prozentsatz: 25 %, 50 %, 75 %, 100 % oder gib einen anderen ein.");
-        if(bp>100) return mostrarErro("Das Maximum sind 100 % des Kontosaldos.");
+        if(bp<=0) return mostrarErro("Gib einen Wert größer als null ein.");
+        if(bp>max+0.004) return mostrarErro(`Das verfügbare Maximum ist ${fmt(max)}. Du hast ${fmt(bp)} eingegeben.`);
         if(bruto<=0) return mostrarErro("Das Girokonto hat kein Guthaben.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Mit ${dec1(bp)} % des Saldos kannst du keine 1 Aktie von ${fmt(preco(al))} kaufen.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Mit ${fmt(bp)} des Saldos kannst du keine 1 Aktie von ${fmt(preco(al))} kaufen.`);
         v=g.v; if(v<=0) return mostrarErro("Betrag zu klein."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -46600,7 +46606,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Талисман LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · обучающая игра, не инвестиционный совет</p>
-    <p class="titulo-versao">версия v540</p>
+    <p class="titulo-versao">версия v541</p>
   </div>`;
 }
 function render(){
@@ -47596,29 +47602,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Процент от баланса">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Процент от баланса">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">На счёте: <span class="num">${fmt(c)}</span> · сколько ${POR_COTA(al)?"использовать для покупки акций":'save'}?</span>
-        <label for="valor" class="hint">Введи процент</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="напр.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Введи сумму</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="напр.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Выбери процент от баланса счёта.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">Максимум — 100 % баланса.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">Максимально доступно ${fmt(c)}. Ты ввёл ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${umOuVarios(g.n,UNID.acoes)}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt} % счёта (${fmt(c*bruto/100)}) не хватает на 1 акцию ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} не хватает на 1 акцию ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} остаётся на расчётном счёте.</span>`;
 }
 function atualizarQtd(){
@@ -47936,7 +47943,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -47954,11 +47961,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Выбери процент: 25 %, 50 %, 75 %, 100 % или введи другой.");
-        if(bp>100) return mostrarErro("Максимум — 100 % баланса счёта.");
+        if(bp<=0) return mostrarErro("Введи значение больше нуля.");
+        if(bp>max+0.004) return mostrarErro(`Максимально доступно ${fmt(max)}. Ты ввёл ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("На расчётном счёте нет средств.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`На ${dec1(bp)} % баланса не купить 1 акцию ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`На ${fmt(bp)} баланса не купить 1 акцию ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Сумма слишком мала."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -53342,7 +53349,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Maskot LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · game edukasi, bukan saran investasi</p>
-    <p class="titulo-versao">versi v540</p>
+    <p class="titulo-versao">versi v541</p>
   </div>`;
 }
 function render(){
@@ -54338,29 +54345,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Persentase saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Persentase saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Di rekening: <span class="num">${fmt(c)}</span> · berapa ${POR_COTA(al)?"gunakan untuk membeli saham":'save'}?</span>
-        <label for="valor" class="hint">Masukkan persentase</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="mis.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Masukkan jumlah</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="mis.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Pilih persentase dari saldo rekening.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">Maksimumnya 100% dari saldo.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">Maksimum yang tersedia ${fmt(c)}. Kamu memasukkan ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${umOuVarios(g.n,UNID.acoes)}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt}% dari rekening (${fmt(c*bruto/100)}) tidak membeli 1 lembar ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} tidak membeli 1 lembar ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} tetap di rekening giro.</span>`;
 }
 function atualizarQtd(){
@@ -54678,7 +54686,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -54696,11 +54704,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Pilih persentase: 25%, 50%, 75%, 100%, atau ketik yang lain.");
-        if(bp>100) return mostrarErro("Maksimumnya 100% dari saldo rekening.");
+        if(bp<=0) return mostrarErro("Masukkan nilai lebih besar dari nol.");
+        if(bp>max+0.004) return mostrarErro(`Maksimum yang tersedia ${fmt(max)}. Kamu memasukkan ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("Rekening giro tidak punya saldo.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Dengan ${dec1(bp)}% saldo kamu tidak bisa membeli 1 lembar ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Dengan ${fmt(bp)} saldo kamu tidak bisa membeli 1 lembar ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("Jumlah terlalu kecil."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -60084,7 +60092,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games maskotu">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · eğitici oyun, yatırım tavsiyesi değildir</p>
-    <p class="titulo-versao">sürüm v540</p>
+    <p class="titulo-versao">sürüm v541</p>
   </div>`;
 }
 function render(){
@@ -61080,29 +61088,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Bakiyenin yüzdesi">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Bakiyenin yüzdesi">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Hesapta: <span class="num">${fmt(c)}</span> · ne kadar ${POR_COTA(al)?"hisse almak için kullan":'save'}?</span>
-        <label for="valor" class="hint">Bir yüzde gir</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="örn.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Bir tutar gir</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="örn.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>Hesap bakiyesinin bir yüzdesini seç.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">Azami bakiyenin %100'üdür.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">Kullanılabilir azami tutar ${fmt(c)}. Sen ${fmt(bruto)} girdin.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${umOuVarios(g.n,UNID.acoes)}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">Hesabın %${pt}'ı (${fmt(c*bruto/100)}) ${fmt(px)} hissesinin 1 adedini almaya yetmiyor.</span>`; return; }
+      : `<span style="color:var(--loss)">Hesabın %${fmt(bruto)} ile ${fmt(px)} hissesinin 1 adedini almaya yetmiyor.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} vadesiz hesapta kalır.</span>`;
 }
 function atualizarQtd(){
@@ -61420,7 +61429,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -61438,8 +61447,8 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("Bir yüzde seç: %25, %50, %75, %100 ya da başka bir değer yaz.");
-        if(bp>100) return mostrarErro("Azami değer hesap bakiyesinin %100'üdür.");
+        if(bp<=0) return mostrarErro("Sıfırdan büyük bir değer gir.");
+        if(bp>max+0.004) return mostrarErro(`Kullanılabilir azami tutar ${fmt(max)}. Sen ${fmt(bp)} girdin.`);
         if(bruto<=0) return mostrarErro("Vadesiz hesapta bakiye yok.");
         const g=guardarDe(al);
         if(POR_COTA(al) && g.n<=0) return mostrarErro(`Bakiyenin %${dec1(bp)}'ı ile ${fmt(preco(al))} hissesinin 1 adedini alamazsın.`);
@@ -66826,7 +66835,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="تميمة LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · لعبة تعليمية، وليست نصيحة استثمارية</p>
-    <p class="titulo-versao">الإصدار v540</p>
+    <p class="titulo-versao">الإصدار v541</p>
   </div>`;
 }
 function render(){
@@ -67822,29 +67831,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="نسبة من الرصيد">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="نسبة من الرصيد">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">في الحساب: <span class="num">${fmt(c)}</span> · كم ${POR_COTA(al)?"استخدمه لشراء الأسهم":'save'}؟</span>
-        <label for="valor" class="hint">أدخل نسبة</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 30"><span>%</span></div>
+        <label for="valor" class="hint">أدخل مبلغًا</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="مثال: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>اختر نسبة من رصيد الحساب.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">الحد الأقصى 100% من الرصيد.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">الحد الأقصى المتاح ${fmt(c)}. أدخلت ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${umOuVarios(g.n,UNID.acoes)}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt}% من الحساب (${fmt(c*bruto/100)}) لا تشتري سهماً واحداً من ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} لا تشتري سهماً واحداً من ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} يبقى في الحساب الجاري.</span>`;
 }
 function atualizarQtd(){
@@ -68162,7 +68172,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -68180,11 +68190,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("اختر نسبة: 25% أو 50% أو 75% أو 100% أو اكتب غيرها.");
-        if(bp>100) return mostrarErro("الحد الأقصى 100% من رصيد الحساب.");
+        if(bp<=0) return mostrarErro("أدخل قيمة أكبر من صفر.");
+        if(bp>max+0.004) return mostrarErro(`الحد الأقصى المتاح ${fmt(max)}. أدخلت ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro("الحساب الجاري بلا رصيد.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`بـ${dec1(bp)}% من الرصيد لا يمكنك شراء سهم واحد من ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`بـ${fmt(bp)} من الرصيد لا يمكنك شراء سهم واحد من ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro("المبلغ صغير جداً."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -73568,7 +73578,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Gamesのマスコット">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games・教育用ゲームであり、投資助言ではありません</p>
-    <p class="titulo-versao">バージョン v540</p>
+    <p class="titulo-versao">バージョン v541</p>
   </div>`;
 }
 function render(){
@@ -74564,30 +74574,31 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="残高に対する割合">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="残高に対する割合">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">口座の中： <span class="num">${fmt(c)}</span> ・どれだけ${POR_COTA(al)?"株の購入に使う":'save'}？</span>
-        <label for="valor" class="hint">割合を入力</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="例：30"><span>%</span></div>
+        <label for="valor" class="hint">金額を入力</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="例：5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>口座残高の割合を選んでください。</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">上限は残高の100%です。</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">利用可能な最大は${fmt(c)}です。入力は${fmt(bruto)}でした。</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
-    el.innerHTML = g.n>0 ? `<span>口座の<b>${g.n} 株</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">口座の${pt}%（${fmt(c*bruto/100)}）では、${fmt(px)}を1株買えません。</span>`; return; }
-  el.innerHTML=`<span>口座の<b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)}は当座預金に残ります。</span>`;
+    el.innerHTML = g.n>0 ? `<span><b>${g.n} 株</b> (${fmt(g.v)})</span>`
+      : `<span style="color:var(--loss)">口座の${fmt(bruto)}では、${fmt(px)}を1株買えません。</span>`; return; }
+  el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)}は当座預金に残ります。</span>`;
 }
 function atualizarQtd(){
   const el=document.getElementById('previewQtd'); if(!el||!ui.mov) return;
@@ -74904,7 +74915,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -74922,11 +74933,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("割合を選んでください：25%、50%、75%、100%、または別の値を入力。");
-        if(bp>100) return mostrarErro("上限は口座残高の100%です。");
+        if(bp<=0) return mostrarErro("ゼロより大きい値を入力してください。");
+        if(bp>max+0.004) return mostrarErro(`利用可能な最大は${fmt(max)}です。入力は${fmt(bp)}でした。`);
         if(bruto<=0) return mostrarErro("当座預金に残高がありません。");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`残高の${dec1(bp)}%では、${fmt(preco(al))}を1株買えません。`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`残高の${fmt(bp)}では、${fmt(preco(al))}を1株買えません。`);
         v=g.v; if(v<=0) return mostrarErro("金額が小さすぎます。"); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -80310,7 +80321,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="레전더리BR 게임즈 마스코트">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · 교육용 게임이며 투자 조언이 아니에요</p>
-    <p class="titulo-versao">버전 v540</p>
+    <p class="titulo-versao">버전 v541</p>
   </div>`;
 }
 function render(){
@@ -81306,30 +81317,31 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="잔액의 비율">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="잔액의 비율">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">계좌에: <span class="num">${fmt(c)}</span> · 얼마를 ${POR_COTA(al)?"주식 사는 데 쓰기":'save'}?</span>
-        <label for="valor" class="hint">퍼센트를 입력하세요</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 30"><span>%</span></div>
+        <label for="valor" class="hint">금액을 입력하세요</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="예: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>계좌 잔액의 비율을 고르세요.</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">최대는 잔액의 100%예요.</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">살 수 있는 최대는 ${fmt(c)}이에요. 입력한 값은 ${fmt(bruto)}이에요.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
-    el.innerHTML = g.n>0 ? `<span>계좌의 <b>${g.n} 주</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">계좌의 ${pt}%(${fmt(c*bruto/100)})로는 ${fmt(px)} 1주를 살 수 없어요.</span>`; return; }
-  el.innerHTML=`<span>계좌의 <b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)}은(는) 입출금 계좌에 남아요.</span>`;
+    el.innerHTML = g.n>0 ? `<span><b>${g.n} 주</b> (${fmt(g.v)})</span>`
+      : `<span style="color:var(--loss)">계좌의 ${fmt(bruto)}로는 ${fmt(px)} 1주를 살 수 없어요.</span>`; return; }
+  el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)}은(는) 입출금 계좌에 남아요.</span>`;
 }
 function atualizarQtd(){
   const el=document.getElementById('previewQtd'); if(!el||!ui.mov) return;
@@ -81646,7 +81658,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -81664,11 +81676,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("비율을 고르세요: 25%, 50%, 75%, 100%, 또는 직접 입력.");
-        if(bp>100) return mostrarErro("최대는 계좌 잔액의 100%예요.");
+        if(bp<=0) return mostrarErro("0보다 큰 값을 입력하세요.");
+        if(bp>max+0.004) return mostrarErro(`살 수 있는 최대는 ${fmt(max)}이에요. 입력한 값은 ${fmt(bp)}이에요.`);
         if(bruto<=0) return mostrarErro("입출금 계좌에 잔액이 없어요.");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`잔액의 ${dec1(bp)}%로는 ${fmt(preco(al))} 1주를 살 수 없어요.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`잔액의 ${fmt(bp)}로는 ${fmt(preco(al))} 1주를 살 수 없어요.`);
         v=g.v; if(v<=0) return mostrarErro("금액이 너무 작아요."); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -87051,7 +87063,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="लेजेंडारियोBR गेम्स का शुभंकर">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · शैक्षिक खेल, निवेश सलाह नहीं</p>
-    <p class="titulo-versao">वर्ज़न v540</p>
+    <p class="titulo-versao">वर्ज़न v541</p>
   </div>`;
 }
 function render(){
@@ -88047,30 +88059,31 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="शेष राशि का प्रतिशत">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="शेष राशि का प्रतिशत">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">खाते में: <span class="num">${fmt(c)}</span> · कितना ${POR_COTA(al)?"शेयर खरीदने में इस्तेमाल करें":'save'}?</span>
-        <label for="valor" class="hint">एक प्रतिशत डालें</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="उदा.: 30"><span>%</span></div>
+        <label for="valor" class="hint">एक राशि डालें</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="उदा.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>खाते की शेष राशि का एक प्रतिशत चुनें।</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">अधिकतम शेष राशि का 100% है।</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">अधिकतम उपलब्ध ${fmt(c)} है। आपने ${fmt(bruto)} डाला।</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
-    el.innerHTML = g.n>0 ? `<span>खाते का <b>${g.n} शेयर</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">खाते का ${pt}% (${fmt(c*bruto/100)}) ${fmt(px)} का 1 शेयर नहीं खरीदता।</span>`; return; }
-  el.innerHTML=`<span>खाते का <b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} चालू खाते में रहता है।</span>`;
+    el.innerHTML = g.n>0 ? `<span><b>${g.n} शेयर</b> (${fmt(g.v)})</span>`
+      : `<span style="color:var(--loss)">खाते का ${fmt(bruto)} ${fmt(px)} का 1 शेयर नहीं खरीदता।</span>`; return; }
+  el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)} चालू खाते में रहता है।</span>`;
 }
 function atualizarQtd(){
   const el=document.getElementById('previewQtd'); if(!el||!ui.mov) return;
@@ -88387,7 +88400,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -88405,11 +88418,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("एक प्रतिशत चुनें: 25%, 50%, 75%, 100% या कोई और टाइप करें।");
-        if(bp>100) return mostrarErro("अधिकतम खाते की शेष राशि का 100% है।");
+        if(bp<=0) return mostrarErro("शून्य से बड़ा मान डालें।");
+        if(bp>max+0.004) return mostrarErro(`अधिकतम उपलब्ध ${fmt(max)} है। आपने ${fmt(bp)} डाला।`);
         if(bruto<=0) return mostrarErro("चालू खाते में कोई शेष राशि नहीं है।");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`शेष राशि के ${dec1(bp)}% से आप ${fmt(preco(al))} का 1 शेयर नहीं खरीद सकते।`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`शेष राशि के ${fmt(bp)} से आप ${fmt(preco(al))} का 1 शेयर नहीं खरीद सकते।`);
         v=g.v; if(v<=0) return mostrarErro("राशि बहुत छोटी।"); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -93792,7 +93805,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games吉祥物">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · 教育游戏，不构成投资建议</p>
-    <p class="titulo-versao">版本 v540</p>
+    <p class="titulo-versao">版本 v541</p>
   </div>`;
 }
 function render(){
@@ -94788,30 +94801,31 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="余额的百分比">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="余额的百分比">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">账户里： <span class="num">${fmt(c)}</span> · ${POR_COTA(al)?"用于买股票":'save'}多少？</span>
-        <label for="valor" class="hint">输入百分比</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="例如：30"><span>%</span></div>
+        <label for="valor" class="hint">输入金额</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="例如：5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML="<span>选择账户余额的一个百分比。</span>"; return; }
-  if(bruto>100){ el.innerHTML="<span style=\"color:var(--loss)\">最高是余额的100%。</span>"; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">最大可用是${fmt(c)}。你输入的是${fmt(bruto)}。</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
-    el.innerHTML = g.n>0 ? `<span>账户的<b>${g.n} 股</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">账户的${pt}%（${fmt(c*bruto/100)}）买不到1股${fmt(px)}。</span>`; return; }
-  el.innerHTML=`<span>账户的<b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)}留在活期账户里。</span>`;
+    el.innerHTML = g.n>0 ? `<span><b>${g.n} 股</b> (${fmt(g.v)})</span>`
+      : `<span style="color:var(--loss)">账户的${fmt(bruto)}买不到1股${fmt(px)}。</span>`; return; }
+  el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>${fmt(c-g.v)}留在活期账户里。</span>`;
 }
 function atualizarQtd(){
   const el=document.getElementById('previewQtd'); if(!el||!ui.mov) return;
@@ -95128,7 +95142,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -95146,11 +95160,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro("选择一个百分比：25%、50%、75%、100%，或输入其他值。");
-        if(bp>100) return mostrarErro("最高是账户余额的100%。");
+        if(bp<=0) return mostrarErro("请输入大于零的数值。");
+        if(bp>max+0.004) return mostrarErro(`最大可用是${fmt(max)}。你输入的是${fmt(bp)}。`);
         if(bruto<=0) return mostrarErro("活期账户没有余额。");
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`用余额的${dec1(bp)}%你买不到1股${fmt(preco(al))}。`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`用余额的${fmt(bp)}你买不到1股${fmt(preco(al))}。`);
         v=g.v; if(v<=0) return mostrarErro("金额太小。"); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
@@ -100529,7 +100543,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascote da LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jogo educativo, não é recomendação de investimento</p>
-    <p class="titulo-versao">versão v540</p>
+    <p class="titulo-versao">versão v541</p>
   </div>`;
 }
 function render(){
@@ -101525,29 +101539,30 @@ function renderModal0(){
 
 const PCTS=[25,50,75,100];
 const pctTxt = () => document.getElementById('valor')?.value||'';
-const pctDigitado = () => clamp(lerValor(pctTxt())/100, 0, 1);
+const simbMoeda = () => fmt0(0).replace(/[\p{Nd}\s\u00a0\u202f]/gu,'');
+const pctDigitado = () => { const c=Math.max(0,s.conta); return c>0 ? clamp(lerValor(pctTxt())/c, 0, 1) : 0; };
 function guardarDe(al){ const c=Math.max(0,s.conta), p=pctDigitado();
   if(POR_COTA(al)){ const px=preco(al), n=cotasInt(c*p/px); return {n, v:n*px}; }
   return {v: p>=1 ? c : centavos(c*p)}; }
 const pctChipsHTML = () => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
-  return `<div class="pct-chips" role="group" aria-label="Porcentagem do saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${sel===v}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
+  return `<div class="pct-chips" role="group" aria-label="Porcentagem do saldo">${PCTS.map(v=>`<button data-acao="pct" data-alvo="${v}" aria-pressed="${Math.abs(sel-(v===100?c:c*v/100))<0.5}"><b>${v}%</b><small class="num">${fmt0(v===100?c:c*v/100)}</small></button>`).join('')}</div>`; };
 const campoPct = (al) => { const c=Math.max(0,s.conta), sel=lerValor(ui.valor||'');
   return `<div class="campo">
         <span class="hint">Na conta: <span class="num">${fmt(c)}</span> · quanto ${POR_COTA(al)?'usar para comprar cotas':'guardar'}?</span>
-        <label for="valor" class="hint">Digite uma porcentagem</label>
-        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 30"><span>%</span></div>
+        <label for="valor" class="hint">Digite um valor</label>
+        <div class="pct-campo"><input id="valor" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 5000"><span>${simbMoeda()}</span></div>
       </div>
       <div class="preview" id="previewPct" aria-live="polite"></div>`; };
 function atualizarPct(){
   const el=document.getElementById('previewPct'); if(!el||!ui.mov||ui.mov.tipo!=='guardar') return;
   const al=ui.mov.alvo, bruto=lerValor(pctTxt()), c=Math.max(0,s.conta);
-  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Number(b.dataset.alvo)===bruto)));
-  if(bruto<=0){ el.innerHTML='<span>Escolha uma porcentagem do saldo da conta.</span>'; return; }
-  if(bruto>100){ el.innerHTML='<span style="color:var(--loss)">O máximo é 100% do saldo.</span>'; return; }
+  document.querySelectorAll('.pct-chips button').forEach(b=>b.setAttribute('aria-pressed', String(Math.abs(bruto-(Number(b.dataset.alvo)===100?c:c*Number(b.dataset.alvo)/100))<0.5)));
+  if(bruto<=0){ el.innerHTML=''; return; }
+  if(bruto>c+0.004){ el.innerHTML=`<span style="color:var(--loss)">O máximo disponível é ${fmt(c)}. Você digitou ${fmt(bruto)}.</span>`; return; }
   const g=guardarDe(al), pt=bruto%1?dec1(bruto):String(bruto);
   if(POR_COTA(al)){ const px=preco(al);
     el.innerHTML = g.n>0 ? `<span><b>${g.n} ${g.n===1?'cota':'cotas'}</b> (${fmt(g.v)})</span>`
-      : `<span style="color:var(--loss)">${pt}% da conta (${fmt(c*bruto/100)}) não compra 1 cota de ${fmt(px)}.</span>`; return; }
+      : `<span style="color:var(--loss)">${fmt(bruto)} não compra 1 cota de ${fmt(px)}.</span>`; return; }
   el.innerHTML=`<span><b>${fmt(g.v)}</b></span><span>Ficam ${fmt(c-g.v)} na conta corrente.</span>`;
 }
 function atualizarQtd(){
@@ -101865,7 +101880,7 @@ document.addEventListener('click', e=>{
     case 'sobraCdb': s.sobraCdb=(alvo==='1'); salvar(); render(); break;
     case 'jurosModo': { const [pid,modo]=String(alvo).split(':'); (s.jurosConta||(s.jurosConta={}))[pid]=(modo==='conta'); salvar(); render(); break; }
     case 'guardar': case 'resgatar': ui.mov={tipo:a, alvo}; ui.modal='valor'; ui.erro=''; ui.valor=''; render(); break;
-    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; inp.value=alvo; ui.valor=alvo; ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
+    case 'pct': { const inp=document.getElementById('valor'); if(!inp) break; { const cc=Math.max(0,s.conta); inp.value=brl(Number(alvo)===100?cc:centavos(cc*Number(alvo)/100)); ui.valor=inp.value; } ui.erro=''; const er=document.getElementById('erro'); if(er) er.textContent=''; atualizarPreview(); break; }
     case 'chip': {
       const inp=document.getElementById('valor'); const {tipo,alvo:al}=ui.mov;
       if(POR_COTA(al)){ const px=preco(al), maxN = tipo==='guardar' ? cotasInt(Math.max(0,s.conta)/px) : Math.ceil(disponivel(al)/px-1e-6);
@@ -101883,11 +101898,11 @@ document.addEventListener('click', e=>{
       const max = centavos(bruto);
       const mostrarErro = msg => { ui.erro=msg; erroEl.textContent=msg; };
       if(tipo==='guardar'){ ui.valor=inp.value; const bp=lerValor(inp.value);
-        if(bp<=0) return mostrarErro('Escolha uma porcentagem: 25%, 50%, 75%, 100% ou digite outra.');
-        if(bp>100) return mostrarErro('O máximo é 100% do saldo da conta.');
+        if(bp<=0) return mostrarErro('Digite um valor maior que zero.');
+        if(bp>max+0.004) return mostrarErro(`O máximo disponível é ${fmt(max)}. Você digitou ${fmt(bp)}.`);
         if(bruto<=0) return mostrarErro('A conta corrente está sem saldo.');
         const g=guardarDe(al);
-        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Com ${dec1(bp)}% do saldo não dá para comprar 1 cota de ${fmt(preco(al))}.`);
+        if(POR_COTA(al) && g.n<=0) return mostrarErro(`Com ${fmt(bp)} do saldo não dá para comprar 1 cota de ${fmt(preco(al))}.`);
         v=g.v; if(v<=0) return mostrarErro('Valor muito pequeno.'); }
       else if(POR_COTA(al)){
         const n=lerCotas(inp.value), px=preco(al);
