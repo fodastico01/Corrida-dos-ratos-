@@ -6150,7 +6150,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games mascot">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · educational game, not investment advice</p>
-    <p class="titulo-versao">version v542</p>
+    <p class="titulo-versao">version v543</p>
   </div>`;
 }
 function render(){
@@ -6472,9 +6472,9 @@ ${F2()?'':"<p class=\"hint\">Buying a house is left for the next phases.</p>"}
     dinheiro: `<section class="hud" aria-label="Month status">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Bank: loans and installments</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Opportunities',nOf||''],...(nAt?[['neg','Assets',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Influence',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>Where your money comes from (per hour)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Training',P[0]+'</section>'],['p','Leisure',S+P[1]+'</section>'],['c','Races',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Your profile: income, expenses and the dream</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Career',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Your profile: income, expenses and the dream</summary>${ficha}</details>`],['g','Growth',arvoreCard()],['e','Courses',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -7450,9 +7450,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Enter a value greater than zero."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`You have ${fmt(Math.max(0,s.conta)+investido())} between account and investments.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Now you are an entrepreneur", texto:`The salary of ${fmt0(s.salario)} stops from next month. In return, you gained ${hm(prof().horas)} hours per month to look after the businesses: with you no longer absent, they stop earning less. The emergency fund becomes even more important, because a business has no year-end bonus or paid vacation.`};
       salvar(); render(); break; }
@@ -8390,6 +8390,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Race view</h3><p class="hint">During the race you tap to the rhythm of the shoes falling down the screen. Choose how they appear:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -12892,7 +12895,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascota de LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · juego educativo, no es asesoramiento de inversión</p>
-    <p class="titulo-versao">versión v542</p>
+    <p class="titulo-versao">versión v543</p>
   </div>`;
 }
 function render(){
@@ -13214,9 +13217,9 @@ ${F2()?'':"<p class=\"hint\">Comprar una casa queda para las próximas fases.</p
     dinheiro: `<section class="hud" aria-label="Estado del mes">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Banco: préstamos y cuotas</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Oportunidades',nOf||''],...(nAt?[['neg','Activos',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Influencia',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>De dónde viene tu dinero (por hora)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Entreno',P[0]+'</section>'],['p','Ocio',S+P[1]+'</section>'],['c','Carreras',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Tu perfil: ingresos, gastos y el sueño</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Carrera',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Tu perfil: ingresos, gastos y el sueño</summary>${ficha}</details>`],['g','Crecer',arvoreCard()],['e','Cursos',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -14192,9 +14195,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Introduce un valor mayor que cero."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Tienes ${fmt(Math.max(0,s.conta)+investido())} entre cuenta e inversiones.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Ahora eres emprendedor", texto:`El salario de ${fmt0(s.salario)} se acaba desde el mes que viene. A cambio, ganaste ${hm(prof().horas)} horas al mes para cuidar los negocios: sin tu ausencia, dejan de rendir menos. El fondo de emergencia se vuelve aún más importante, porque un negocio no tiene paga extra de fin de año ni vacaciones pagadas.`};
       salvar(); render(); break; }
@@ -15132,6 +15135,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Vista de la carrera</h3><p class="hint">Durante la carrera tocas al ritmo de las zapatillas que caen por la pantalla. Elige cómo aparecen:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -19633,7 +19639,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascote da LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jogo educativo, não é aconselhamento de investimento</p>
-    <p class="titulo-versao">versão v542</p>
+    <p class="titulo-versao">versão v543</p>
   </div>`;
 }
 function render(){
@@ -19955,9 +19961,9 @@ ${F2()?'':"<p class=\"hint\">Comprar casa fica para as próximas fases.</p>"}
     dinheiro: `<section class="hud" aria-label="Estado do mês">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Banco: empréstimos e prestações</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Oportunidades',nOf||''],...(nAt?[['neg','Negócios',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Influência',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>De onde vem o teu dinheiro (por hora)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Treino',P[0]+'</section>'],['p','Lazer',S+P[1]+'</section>'],['c','Corridas',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>O teu perfil: rendimento, despesas e o sonho</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Carreira',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>O teu perfil: rendimento, despesas e o sonho</summary>${ficha}</details>`],['g','Crescer',arvoreCard()],['e','Cursos',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -20933,9 +20939,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Indica um valor maior do que zero."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Tens ${fmt(Math.max(0,s.conta)+investido())} entre conta e investimentos.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Agora és empreendedor", texto:`O salário de ${fmt0(s.salario)} pára a partir do próximo mês. Em troca, ganhaste ${hm(prof().horas)} horas por mês para cuidar dos negócios: como já não estás ausente, deixam de render menos. O fundo de emergência fica ainda mais importante, porque um negócio não tem subsídio de Natal nem férias pagas.`};
       salvar(); render(); break; }
@@ -21873,6 +21879,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Vista da corrida</h3><p class="hint">Durante a corrida, tocas ao ritmo dos sapatos que caem pelo ecrã. Escolhe como aparecem:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -26375,7 +26384,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascotte de LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jeu éducatif, pas un conseil en investissement</p>
-    <p class="titulo-versao">version v542</p>
+    <p class="titulo-versao">version v543</p>
   </div>`;
 }
 function render(){
@@ -26697,9 +26706,9 @@ ${F2()?'':"<p class=\"hint\">Acheter une maison est laissé aux phases suivantes
     dinheiro: `<section class="hud" aria-label="Situation du mois">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Banque : prêts et mensualités</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Opportunités',nOf||''],...(nAt?[['neg','Actifs',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Influence',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>D'où vient ton argent (par heure)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Entraînement',P[0]+'</section>'],['p','Loisirs',S+P[1]+'</section>'],['c','Courses',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Ton profil : revenus, dépenses et le rêve</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Carrière',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Ton profil : revenus, dépenses et le rêve</summary>${ficha}</details>`],['g','Évolution',arvoreCard()],['e','Cours',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -27675,9 +27684,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Saisis une valeur supérieure à zéro."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Tu as ${fmt(Math.max(0,s.conta)+investido())} entre le compte et les investissements.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Tu es maintenant entrepreneur", texto:`Le salaire de ${fmt0(s.salario)} s'arrête dès le mois prochain. En échange, tu as gagné ${hm(prof().horas)} heures par mois pour t'occuper des entreprises : toi n'étant plus absent, elles cessent de rapporter moins. Le fonds d'urgence devient encore plus important, car une entreprise n'a ni prime de fin d'année ni congés payés.`};
       salvar(); render(); break; }
@@ -28615,6 +28624,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Vue de la course</h3><p class="hint">Pendant la course, tu tapes au rythme des chaussures qui tombent sur l'écran. Choisis comment elles apparaissent :</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -33117,7 +33129,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascotte di LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · gioco educativo, non è consulenza finanziaria</p>
-    <p class="titulo-versao">versione v542</p>
+    <p class="titulo-versao">versione v543</p>
   </div>`;
 }
 function render(){
@@ -33439,9 +33451,9 @@ ${F2()?'':"<p class=\"hint\">Comprare casa è rimandato alle fasi successive.</p
     dinheiro: `<section class="hud" aria-label="Stato del mese">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Banca: prestiti e rate</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Opportunità',nOf||''],...(nAt?[['neg','Beni',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Influenza',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>Da dove viene il tuo denaro (all'ora)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Allenamento',P[0]+'</section>'],['p','Svago',S+P[1]+'</section>'],['c','Gare',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Il tuo profilo: reddito, spese e il sogno</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Carriera',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Il tuo profilo: reddito, spese e il sogno</summary>${ficha}</details>`],['g','Crescita',arvoreCard()],['e','Corsi',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -34417,9 +34429,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Inserisci un valore maggiore di zero."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Hai ${fmt(Math.max(0,s.conta)+investido())} tra conto e investimenti.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Ora sei un imprenditore", texto:`Lo stipendio di ${fmt0(s.salario)} si ferma dal mese prossimo. In cambio, hai guadagnato ${hm(prof().horas)} ore al mese per occuparti delle attività: senza la tua assenza, smettono di rendere meno. Il fondo di emergenza diventa ancora più importante, perché un'attività non ha tredicesima né ferie pagate.`};
       salvar(); render(); break; }
@@ -35357,6 +35369,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Vista della corsa</h3><p class="hint">Durante la corsa tocchi a ritmo delle scarpe che cadono lungo lo schermo. Scegli come appaiono:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -39859,7 +39874,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Maskottchen von LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · Lernspiel, keine Anlageberatung</p>
-    <p class="titulo-versao">Version v542</p>
+    <p class="titulo-versao">Version v543</p>
   </div>`;
 }
 function render(){
@@ -40181,9 +40196,9 @@ ${F2()?'':"<p class=\"hint\">Ein Haus zu kaufen bleibt den nächsten Phasen vorb
     dinheiro: `<section class="hud" aria-label="Monatsstand">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Bank: Kredite und Raten</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Gelegenheiten',nOf||''],...(nAt?[['neg','Besitz',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Einfluss',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>Woher dein Geld kommt (pro Stunde)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Training',P[0]+'</section>'],['p','Freizeit',S+P[1]+'</section>'],['c','Läufe',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Dein Profil: Einkommen, Ausgaben und der Traum</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Karriere',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Dein Profil: Einkommen, Ausgaben und der Traum</summary>${ficha}</details>`],['g','Wachstum',arvoreCard()],['e','Kurse',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -41159,9 +41174,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Gib einen Wert größer als null ein."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Du hast ${fmt(Math.max(0,s.conta)+investido())} zwischen Konto und Anlagen.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Jetzt bist du Unternehmer", texto:`Das Gehalt von ${fmt0(s.salario)} hört ab nächstem Monat auf. Dafür hast du ${hm(prof().horas)} Stunden im Monat gewonnen, um dich um die Geschäfte zu kümmern: Mit dir nicht mehr abwesend verdienen sie nicht mehr weniger. Die Notfallreserve wird noch wichtiger, denn ein Geschäft hat weder Jahresendprämie noch bezahlten Urlaub.`};
       salvar(); render(); break; }
@@ -42099,6 +42114,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Rennansicht</h3><p class="hint">Während des Rennens tippst du im Rhythmus der Schuhe, die den Bildschirm hinunterfallen. Wähle, wie sie erscheinen:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -46601,7 +46619,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Талисман LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · обучающая игра, не инвестиционный совет</p>
-    <p class="titulo-versao">версия v542</p>
+    <p class="titulo-versao">версия v543</p>
   </div>`;
 }
 function render(){
@@ -46923,9 +46941,9 @@ ${F2()?'':"<p class=\"hint\">Покупка дома оставлена на с�
     dinheiro: `<section class="hud" aria-label="Состояние месяца">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Банк: кредиты и рассрочки</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Возможности',nOf||''],...(nAt?[['neg','Активы',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Влияние',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>Откуда твои деньги (в час)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Тренировки',P[0]+'</section>'],['p','Досуг',S+P[1]+'</section>'],['c','Забеги',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Твой профиль: доходы, расходы и мечта</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Карьера',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Твой профиль: доходы, расходы и мечта</summary>${ficha}</details>`],['g','Рост',arvoreCard()],['e','Курсы',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -47901,9 +47919,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Введи значение больше нуля."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`У тебя ${fmt(Math.max(0,s.conta)+investido())} на счёте и в инвестициях.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Теперь ты предприниматель", texto:`Зарплата ${fmt0(s.salario)} прекращается со следующего месяца. Взамен ты получил ${hm(prof().horas)} ч в месяц на заботу о бизнесах: когда тебя уже не нет рядом, они перестают зарабатывать меньше. Финансовая подушка становится ещё важнее, потому что у бизнеса нет ни годовой премии, ни оплачиваемого отпуска.`};
       salvar(); render(); break; }
@@ -48841,6 +48859,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Вид гонки</h3><p class="hint">Во время гонки ты нажимаешь в ритме падающих по экрану туфель. Выбери, как они выглядят:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -53343,7 +53364,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Maskot LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · game edukasi, bukan saran investasi</p>
-    <p class="titulo-versao">versi v542</p>
+    <p class="titulo-versao">versi v543</p>
   </div>`;
 }
 function render(){
@@ -53665,9 +53686,9 @@ ${F2()?'':"<p class=\"hint\">Membeli rumah dibiarkan untuk fase berikutnya.</p>"
     dinheiro: `<section class="hud" aria-label="Status bulan ini">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Bank: pinjaman dan cicilan</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Peluang',nOf||''],...(nAt?[['neg','Aset',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Pengaruh',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>Dari mana uangmu berasal (per jam)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Latihan',P[0]+'</section>'],['p','Hiburan',S+P[1]+'</section>'],['c','Lari',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Profilmu: penghasilan, pengeluaran, dan impian</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Karier',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Profilmu: penghasilan, pengeluaran, dan impian</summary>${ficha}</details>`],['g','Tumbuh',arvoreCard()],['e','Kursus',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -54643,9 +54664,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Masukkan nilai lebih besar dari nol."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Kamu punya ${fmt(Math.max(0,s.conta)+investido())} antara rekening dan investasi.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Sekarang kamu pengusaha", texto:`Gaji ${fmt0(s.salario)} berhenti mulai bulan depan. Sebagai gantinya, kamu mendapat ${hm(prof().horas)} jam per bulan untuk mengurus bisnis: dengan kamu tidak lagi absen, bisnis berhenti menghasilkan lebih sedikit. Dana darurat menjadi makin penting, karena bisnis tidak punya bonus akhir tahun atau cuti berbayar.`};
       salvar(); render(); break; }
@@ -55583,6 +55604,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Tampilan balapan</h3><p class="hint">Selama balapan kamu mengetuk mengikuti irama sepatu yang jatuh di layar. Pilih bagaimana mereka muncul:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -60085,7 +60109,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games maskotu">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · eğitici oyun, yatırım tavsiyesi değildir</p>
-    <p class="titulo-versao">sürüm v542</p>
+    <p class="titulo-versao">sürüm v543</p>
   </div>`;
 }
 function render(){
@@ -60407,9 +60431,9 @@ ${F2()?'':"<p class=\"hint\">Ev satın almak sonraki aşamalara kaldı.</p>"}
     dinheiro: `<section class="hud" aria-label="Ay durumu">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Banka: krediler ve taksitler</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Fırsatlar',nOf||''],...(nAt?[['neg','Varlıklar',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Etki',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>Paran nereden geliyor (saat başı)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Antrenman',P[0]+'</section>'],['p','Eğlence',S+P[1]+'</section>'],['c','Yarışlar',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Profilin: gelir, giderler ve hayal</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Kariyer',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Profilin: gelir, giderler ve hayal</summary>${ficha}</details>`],['g','Gelişim',arvoreCard()],['e','Kurslar',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -61385,9 +61409,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="Sıfırdan büyük bir değer gir."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Hesap ve yatırımlar arasında ${fmt(Math.max(0,s.conta)+investido())} var.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"Artık girişimcisin", texto:`${fmt0(s.salario)} tutarındaki maaş gelecek aydan itibaren durur. Karşılığında işletmelere bakmak için ayda ${hm(prof().horas)} saat kazandın: sen artık yok olmadığın için daha az kazandırmayı bırakırlar. Acil durum fonu daha da önemli hale gelir, çünkü işletmede yıl sonu primi ya da ücretli izin yoktur.`};
       salvar(); render(); break; }
@@ -62325,6 +62349,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Yarış görünümü</h3><p class="hint">Yarış sırasında ekranda düşen ayakkabıların ritmine göre dokunursun. Nasıl görüneceklerini seç:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -66827,7 +66854,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="تميمة LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · لعبة تعليمية، وليست نصيحة استثمارية</p>
-    <p class="titulo-versao">الإصدار v542</p>
+    <p class="titulo-versao">الإصدار v543</p>
   </div>`;
 }
 function render(){
@@ -67149,9 +67176,9 @@ ${F2()?'':"<p class=\"hint\">شراء المنزل متروك للمراحل ا�
     dinheiro: `<section class="hud" aria-label="حالة الشهر">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} البنك: القروض والأقساط</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','الفرص',nOf||''],...(nAt?[['neg','الأصول',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','النفوذ',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>من أين يأتي مالك (بالساعة)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','التدريب',P[0]+'</section>'],['p','الترفيه',S+P[1]+'</section>'],['c','السباقات',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>ملفك: الدخل والمصروفات والحلم</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','المسيرة',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>ملفك: الدخل والمصروفات والحلم</summary>${ficha}</details>`],['g','النمو',arvoreCard()],['e','الدورات',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -68127,9 +68154,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="أدخل قيمة أكبر من صفر."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`لديك ${fmt(Math.max(0,s.conta)+investido())} بين الحساب والاستثمارات.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"أنت الآن رائد أعمال", texto:`يتوقف الراتب ${fmt0(s.salario)} من الشهر القادم. في المقابل، كسبت ${hm(prof().horas)} ساعة في الشهر للعناية بالأعمال: ما دمت لم تعد غائباً، تتوقف عن ربح أقل. يصبح صندوق الطوارئ أهم، لأن العمل لا مكافأة نهاية سنة فيه ولا إجازة مدفوعة.`};
       salvar(); render(); break; }
@@ -69067,6 +69094,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">عرض السباق</h3><p class="hint">أثناء السباق تنقر على إيقاع الأحذية التي تسقط على الشاشة. اختر كيف تظهر:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -73569,7 +73599,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Gamesのマスコット">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games・教育用ゲームであり、投資助言ではありません</p>
-    <p class="titulo-versao">バージョン v542</p>
+    <p class="titulo-versao">バージョン v543</p>
   </div>`;
 }
 function render(){
@@ -73891,9 +73921,9 @@ ${F2()?'':"<p class=\"hint\">家の購入は次のフェーズに回されます
     dinheiro: `<section class="hud" aria-label="今月の状況">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} 銀行：ローンと分割払い</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','チャンス',nOf||''],...(nAt?[['neg','資産',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','影響力',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>お金の出どころ（1時間あたり）</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','トレーニング',P[0]+'</section>'],['p','レジャー',S+P[1]+'</section>'],['c','レース',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>あなたのプロフィール：収入、支出、夢</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','キャリア',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>あなたのプロフィール：収入、支出、夢</summary>${ficha}</details>`],['g','成長',arvoreCard()],['e','講座',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -74869,9 +74899,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="ゼロより大きい値を入力してください。"; break; }
       if(!podeAVista(A)){ erroEl.textContent=`口座と投資を合わせて${fmt(Math.max(0,s.conta)+investido())}あります。`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"あなたは今、起業家です", texto:`来月から${fmt0(s.salario)}の給料が止まります。その代わり、事業の世話をする時間が月に${hm(prof().horas)}時間増えました：あなたが不在でなくなり、事業の稼ぎが落ちなくなります。緊急資金はさらに大切になります。事業には、年末のボーナスも有給休暇もないからです。`};
       salvar(); render(); break; }
@@ -75809,6 +75839,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">レースの表示</h3><p class="hint">レース中は、画面を落ちてくる靴のリズムに合わせてタップします。表示のしかたを選んでください：</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -80311,7 +80344,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="레전더리BR 게임즈 마스코트">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · 교육용 게임이며 투자 조언이 아니에요</p>
-    <p class="titulo-versao">버전 v542</p>
+    <p class="titulo-versao">버전 v543</p>
   </div>`;
 }
 function render(){
@@ -80633,9 +80666,9 @@ ${F2()?'':"<p class=\"hint\">집 구매는 다음 단계로 남겨 뒀어요.</p
     dinheiro: `<section class="hud" aria-label="월 현황">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} 은행: 대출과 할부</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','기회',nOf||''],...(nAt?[['neg','자산',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','영향력',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>당신의 돈이 나오는 곳(시간당)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','훈련',P[0]+'</section>'],['p','여가',S+P[1]+'</section>'],['c','대회',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>당신의 프로필: 소득, 지출, 꿈</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','커리어',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>당신의 프로필: 소득, 지출, 꿈</summary>${ficha}</details>`],['g','성장',arvoreCard()],['e','강의',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -81611,9 +81644,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="0보다 큰 값을 입력하세요."; break; }
       if(!podeAVista(A)){ erroEl.textContent=`계좌와 투자를 합쳐 ${fmt(Math.max(0,s.conta)+investido())}이(가) 있어요.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"이제 당신은 사업가예요", texto:`월급 ${fmt0(s.salario)}이(가) 다음 달부터 멈춰요. 대신 사업을 돌볼 시간이 월 ${hm(prof().horas)}시간 생겼어요: 당신이 자리를 비우지 않으니 사업이 덜 벌게 되는 일이 사라져요. 사업에는 연말 보너스도 유급 휴가도 없으니 비상금이 더 중요해져요.`};
       salvar(); render(); break; }
@@ -82551,6 +82584,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">레이스 화면</h3><p class="hint">레이스 중에는 화면 아래로 떨어지는 신발의 리듬에 맞춰 탭해요. 나타나는 방식을 고르세요:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -87052,7 +87088,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="लेजेंडारियोBR गेम्स का शुभंकर">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · शैक्षिक खेल, निवेश सलाह नहीं</p>
-    <p class="titulo-versao">वर्ज़न v542</p>
+    <p class="titulo-versao">वर्ज़न v543</p>
   </div>`;
 }
 function render(){
@@ -87374,9 +87410,9 @@ ${F2()?'':"<p class=\"hint\">घर खरीदना अगले चरणो
     dinheiro: `<section class="hud" aria-label="महीने की स्थिति">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} बैंक: लोन और किस्तें</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','अवसर',nOf||''],...(nAt?[['neg','संपत्ति',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','प्रभाव',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>आपका पैसा कहाँ से आता है (प्रति घंटा)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','अभ्यास',P[0]+'</section>'],['p','मनोरंजन',S+P[1]+'</section>'],['c','दौड़',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>आपकी प्रोफ़ाइल: आमदनी, खर्च और सपना</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','करियर',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>आपकी प्रोफ़ाइल: आमदनी, खर्च और सपना</summary>${ficha}</details>`],['g','विकास',arvoreCard()],['e','कोर्स',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -88352,9 +88388,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="शून्य से बड़ा मान डालें।"; break; }
       if(!podeAVista(A)){ erroEl.textContent=`खाते और निवेशों में आपके पास ${fmt(Math.max(0,s.conta)+investido())} है।`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"अब आप उद्यमी हैं", texto:`${fmt0(s.salario)} का वेतन अगले महीने से रुक जाता है। बदले में, कारोबारों की देखभाल के लिए आपको प्रति माह ${hm(prof().horas)} घंटे मिले: आपके अनुपस्थित न रहने से वे कम कमाना बंद कर देते हैं। आपातकालीन फ़ंड और भी अहम हो जाता है, क्योंकि कारोबार में साल के अंत का बोनस या सवेतन छुट्टी नहीं होती।`};
       salvar(); render(); break; }
@@ -89292,6 +89328,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">दौड़ का दृश्य</h3><p class="hint">दौड़ के दौरान आप स्क्रीन पर गिरते जूतों की लय पर टैप करते हैं। चुनें वे कैसे दिखें:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -93793,7 +93832,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games吉祥物">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · 教育游戏，不构成投资建议</p>
-    <p class="titulo-versao">版本 v542</p>
+    <p class="titulo-versao">版本 v543</p>
   </div>`;
 }
 function render(){
@@ -94115,9 +94154,9 @@ ${F2()?'':"<p class=\"hint\">买房留到后面的阶段。</p>"}
     dinheiro: `<section class="hud" aria-label="月度状态">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')}银行：贷款和分期</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','机会',nOf||''],...(nAt?[['neg','资产',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','影响力',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>你的钱从哪里来（每小时）</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','训练',P[0]+'</section>'],['p','休闲',S+P[1]+'</section>'],['c','赛跑',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>你的档案：收入、开支和梦想</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','职业',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>你的档案：收入、开支和梦想</summary>${ficha}</details>`],['g','成长',arvoreCard()],['e','课程',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -95093,9 +95132,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent="请输入大于零的数值。"; break; }
       if(!podeAVista(A)){ erroEl.textContent=`账户和投资中你共有${fmt(Math.max(0,s.conta)+investido())}。`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:"现在你是创业者了", texto:`${fmt0(s.salario)}的薪水从下个月起停止。作为回报，你每月多出${hm(prof().horas)}小时来照看生意：你不再缺席，它们就不再少赚。应急基金变得更加重要，因为生意没有年终奖或带薪假期。`};
       salvar(); render(); break; }
@@ -96033,6 +96072,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">赛跑画面</h3><p class="hint">赛跑时，你要跟着屏幕上落下的鞋子的节奏点按。选择它们的样子：</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
@@ -100530,7 +100572,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascote da LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jogo educativo, não é recomendação de investimento</p>
-    <p class="titulo-versao">versão v542</p>
+    <p class="titulo-versao">versão v543</p>
   </div>`;
 }
 function render(){
@@ -100852,9 +100894,9 @@ ${F2()?'':'<p class="hint">Comprar casa fica para as próximas fases.</p>'}
     dinheiro: `<section class="hud" aria-label="Situação do mês">${hud}</section>${doaCard()}<details class="mais card-det" data-k="banco" ${ui.aberto?.banco||s.conta<0?'open':''}><summary>${pix('🏦','mini')} Banco: empréstimos e parcelas</summary>${banco}${parcelas}</details>`,
     investir: investirCard,
     renda: (()=>{ const ceoH=ceoCard(), nOf=(s.ofertas||[]).length, nAt=(s.ativos||[]).length, infOk=!!inflCard; const subs=[['ofertas','Oportunidades',nOf||''],...(nAt?[['neg','Negócios',nAt]]:[]),...(ceoH?[['ceo','CEO','']]:[]),...(infOk?[['infl','Influência',(F2()&&(s.infl||0)>=100)?'★':'']]:[])]; let sub=ui.rendaSub; if(!subs.some(x=>x[0]===sub)) sub=subs[0][0]; const bar=`<div class="subabas" role="tablist">${subs.map(([id,n,b])=>`<button role="tab" data-acao="rendaSub" data-alvo="${id}" aria-selected="${id===sub}">${n}${b!==''?` <small>${b}</small>`:''}</button>`).join('')}</div>`; const fontes=`<details class="mais card-det" data-k="fontes" ${ui.aberto?.fontes?'open':''}><summary>De onde vem o seu dinheiro (por hora)</summary>${rendaCard}</details>`; const corpo= sub==='neg' ? fontes+ativos : sub==='ceo' ? ceoH : sub==='infl' ? inflCard : ofertas+extraCard+(nAt?'':fontes); return bar+corpo; })(),
-    vida: `${barrasVida}${lazerCardComIntro()}`,
+    vida: `${barrasVida}${(()=>{ const h=lazerCardComIntro(), P=h.split(/(?=<h3 class="lazer-sub")/); if(P.length!==4) return h; const S='<section class="card lazer-card">'; return subTela('vida',[['t','Treino',P[0]+'</section>'],['p','Lazer',S+P[1]+'</section>'],['c','Corrida',S+P[2]+P[3]]]); })()}`,
     casa: `${casaCard}${carroCard}${luxoCard()}${albumCard()}`,
-    carreira: `${evoCard}${arvoreCard()}${metasCard}${estCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Sua ficha: entradas, saídas e o sonho</summary>${ficha}</details>`
+    carreira: subTela('carreira',[['c','Carreira',`${evoCard}${metasCard}${tempoCard()}<details class="mais card-det" data-k="ficha" ${ui.aberto?.ficha?'open':''}><summary>Sua ficha: entradas, saídas e o sonho</summary>${ficha}</details>`],['g','Crescer',arvoreCard()],['e','Cursos',estCard]])
   }[aba] || '';
   const _appHtml=`
   <header class="topo2">
@@ -101830,9 +101872,9 @@ document.addEventListener('click', e=>{
       if(!p) break; if(A<=0){ erroEl.textContent='Digite um valor maior que zero.'; break; }
       if(!podeAVista(A)){ erroEl.textContent=`Você tem ${fmt(Math.max(0,s.conta)+investido())} entre conta e investimentos.`; break; }
       amortizar(p.uid, Math.min(A, saldoParc(p)), ui.amortModo||'prazo'); ui.modal=null; ui.amortValor=''; salvar(); render(); break; }
-    case 'irCorrida': { ui.aba='vida'; ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
+    case 'irCorrida': { ui.aba='vida'; ui.subs=Object.assign(ui.subs||{},{vida:'c'}); ui.telaScroll=0; ui.ancora='provas-corrida'; try{ localStorage.setItem('corrida-aba','vida'); }catch(e){} render(); break; }
     case 'idioma': { try{ salvar(); localStorage.setItem('corrida-lang',alvo==='pt'?'pt':alvo==='ptpt'?'pt-pt':alvo==='de'?'de':alvo==='ru'?'ru':alvo==='id'?'id':alvo==='ar'?'ar':alvo==='ja'?'ja':alvo==='ko'?'ko':alvo==='hi'?'hi':alvo==='zh'?'zh':alvo==='tr'?'tr':alvo==='it'?'it':alvo.slice(0,2)==='es'?'es':alvo.slice(0,2)==='fr'?'fr':'en'); if(alvo!=='pt') localStorage.setItem('corrida-pais',alvo==='ptpt'?'PT':alvo==='de'?'DE':alvo==='ru'?'RU':alvo==='id'?'ID':alvo==='ar'?'SA':alvo==='ja'?'JP':alvo==='ko'?'KR':alvo==='hi'?'IN':alvo==='zh'?'CN':alvo==='tr'?'TR':alvo==='it'?'IT':alvo==='es'?'ES':alvo.slice(0,2)==='es'?alvo.slice(2).toUpperCase():alvo==='fr'?'FR':alvo==='frqc'?'QC':(({gb:'GB',au:'AU',ca:'CA',nz:'NZ',ie:'IE'})[alvo]||'US')); }catch(e){} location.reload(); break; }
-    case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
+    case 'subTab': { const [k,v]=String(alvo).split(':'); ui.subs=ui.subs||{}; ui.subs[k]=v; ui.telaScroll=0; render(); break; }     case 'rendaSub': { ui.rendaSub=alvo; ui.telaScroll=0; render(); break; }     case 'aba': { ui.aba=alvo; ui.telaScroll=0; if(alvo==='renda'){ if(F2()&&(s.infl||0)>=100&&!s.inflVisto) ui.rendaSub='infl'; s.ofertasVistas=(s.ofertas||[]).map(o=>o.uid); if((s.infl||0)>=100) s.inflVisto=true; salvar(); } try{ localStorage.setItem('corrida-aba',alvo); }catch(e){} render(); break; }
     case 'empresario': { s.empresario=true; s.extra=false; const c=lerCamp(); c.empresario=true; c.extra=false; gravarCamp(c);
       s.licao={tom:'neutro', titulo:'Agora você é empresário(a)', texto:`O salário de ${fmt0(s.salario)} para a partir do mês que vem. Em troca, você ganhou ${hm(prof().horas)} horas por mês para cuidar dos negócios: sem você ausente, eles param de render menos. A reserva de emergência fica ainda mais importante, porque negócio não paga 13º nem férias.`};
       salvar(); render(); break; }
@@ -102770,6 +102812,9 @@ window.__vida=VIDA; VIDA.iniciar();
 
 document.body.classList.add('pxui','suave'); window.__MI = MES_INI; window.__corrida = { tycFecharMes, tycSubir, tycNmax, tycNiv, tycPodeLoja, tycFranquia, ceoReq, ceoCob, ceoNivel, ceoPromover, ceoAjustarSelos, ceoNivHtml, ceoSeloToggle, CEO_NIV, ceoSal, ceoMotivo, tycAtualizar, tycPrev, TYC_LIC, ceo, ceoOpcoes, ceoEmps, tycBloqueio, tycCustoTot, tycReserva, tycEmReforma, ceoLiq, TYC_KEYS, trocarEmojis, get s(){ return s; }, concluirProva, efeitosFel, PROGRAMAS, progPode, progCusto, progGanho, fazerPrograma, estudosAbertos, iniciarEstudo, patrimonio, resgatarLiquido, custoHolding, ceoMes, ceoCard, ceoResponder, ceoLiberado, ceo, render, avRender, avCfg, AV_W, AV_H, AV_CAT, tycFranquia, comprarLuxo, venderLuxo, LUXO, checarMarcosPatr, tycConcluirObra, tycReforma, tycCustoTot, tycReforma, tycCustoTot, tycLojas, tycPodeLoja, totalMes, tycFranqSortear, tycFranqMes, tycRoyTotal, TYC_DEC, tycSortear, abrirUm, tycEfs, anel, MAPAS, mapa96, CASA_EV, ESPECIAIS, pctCorte, prepararGrande, novaOferta, jogarDado, mesesLiq, estudosAbertos, salvar, get ui(){ return ui; }, fluxo, trocarCarro, felCarro, carN, eixoVida, EVENTOS, iniciarEstudo, reqProx, CARTAS_INFL, moverPara, expandir, avancar, efeitosFel, novoEstado, aplicar, calcResgate, resgatarLiquido, opcoesDe, resolver, notaFinal, valor, mesesPatr, mesesReserva, patrimonio, rendaPassiva, cobertura, aposentar, CARTAS, comprarOferta, horasLivres, rendaAtivos, podeConcluir, pontuacao, pegarEmprestimo, quitarEmprestimo, limiteEmp, tycMes, tycSubir, tycRetirada, tycBloqueio, tycCusto, TYC_EMP };
 // título e explicação da escolha do visual da corrida (antes só aparecia o par de botões)
+function subTela(k,subs){ subs=subs.filter(x=>x[2]); if(!subs.length) return ''; ui.subs=ui.subs||{}; let cur=ui.subs[k]; if(!subs.some(x=>x[0]===cur)) cur=subs[0][0];
+  const bar=subs.length>1?`<div class="subabas" role="tablist">${subs.map(([id,n])=>`<button role="tab" data-acao="subTab" data-alvo="${k}:${id}" aria-selected="${id===cur}">${n}</button>`).join('')}</div>`:'';
+  return bar+subs.find(x=>x[0]===cur)[2]; }
 function lazerCardComIntro(){ return lazerCard().replace('<div class="seg seg-hud lazer-persp"', `<h3 class="lazer-sub">Visual da corrida</h3><p class="hint">Durante a prova você toca no ritmo dos tênis que descem na tela. Escolha como eles aparecem:</p><div class="seg seg-hud lazer-persp"`); }
 window.claude?.hot?.snapshot?.(()=>s);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
