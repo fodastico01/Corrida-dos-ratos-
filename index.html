@@ -6175,7 +6175,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games mascot">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · educational game, not investment advice</p>
-    <p class="titulo-versao">version v544</p>
+    <p class="titulo-versao">version v545</p>
   </div>`;
 }
 function render(){
@@ -6617,18 +6617,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -12946,7 +12947,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascota de LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · juego educativo, no es asesoramiento de inversión</p>
-    <p class="titulo-versao">versión v544</p>
+    <p class="titulo-versao">versión v545</p>
   </div>`;
 }
 function render(){
@@ -13388,18 +13389,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -19716,7 +19718,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascote da LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jogo educativo, não é aconselhamento de investimento</p>
-    <p class="titulo-versao">versão v544</p>
+    <p class="titulo-versao">versão v545</p>
   </div>`;
 }
 function render(){
@@ -20158,18 +20160,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -26487,7 +26490,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascotte de LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jeu éducatif, pas un conseil en investissement</p>
-    <p class="titulo-versao">version v544</p>
+    <p class="titulo-versao">version v545</p>
   </div>`;
 }
 function render(){
@@ -26929,18 +26932,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -33258,7 +33262,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascotte di LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · gioco educativo, non è consulenza finanziaria</p>
-    <p class="titulo-versao">versione v544</p>
+    <p class="titulo-versao">versione v545</p>
   </div>`;
 }
 function render(){
@@ -33700,18 +33704,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -40029,7 +40034,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Maskottchen von LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · Lernspiel, keine Anlageberatung</p>
-    <p class="titulo-versao">Version v544</p>
+    <p class="titulo-versao">Version v545</p>
   </div>`;
 }
 function render(){
@@ -40471,18 +40476,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -46800,7 +46806,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Талисман LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · обучающая игра, не инвестиционный совет</p>
-    <p class="titulo-versao">версия v544</p>
+    <p class="titulo-versao">версия v545</p>
   </div>`;
 }
 function render(){
@@ -47242,18 +47248,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -53571,7 +53578,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Maskot LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · game edukasi, bukan saran investasi</p>
-    <p class="titulo-versao">versi v544</p>
+    <p class="titulo-versao">versi v545</p>
   </div>`;
 }
 function render(){
@@ -54013,18 +54020,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -60342,7 +60350,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games maskotu">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · eğitici oyun, yatırım tavsiyesi değildir</p>
-    <p class="titulo-versao">sürüm v544</p>
+    <p class="titulo-versao">sürüm v545</p>
   </div>`;
 }
 function render(){
@@ -60784,18 +60792,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -67113,7 +67122,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="تميمة LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · لعبة تعليمية، وليست نصيحة استثمارية</p>
-    <p class="titulo-versao">الإصدار v544</p>
+    <p class="titulo-versao">الإصدار v545</p>
   </div>`;
 }
 function render(){
@@ -67555,18 +67564,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -73884,7 +73894,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Gamesのマスコット">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games・教育用ゲームであり、投資助言ではありません</p>
-    <p class="titulo-versao">バージョン v544</p>
+    <p class="titulo-versao">バージョン v545</p>
   </div>`;
 }
 function render(){
@@ -74326,18 +74336,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -80655,7 +80666,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="레전더리BR 게임즈 마스코트">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · 교육용 게임이며 투자 조언이 아니에요</p>
-    <p class="titulo-versao">버전 v544</p>
+    <p class="titulo-versao">버전 v545</p>
   </div>`;
 }
 function render(){
@@ -81097,18 +81108,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -87425,7 +87437,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="लेजेंडारियोBR गेम्स का शुभंकर">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · शैक्षिक खेल, निवेश सलाह नहीं</p>
-    <p class="titulo-versao">वर्ज़न v544</p>
+    <p class="titulo-versao">वर्ज़न v545</p>
   </div>`;
 }
 function render(){
@@ -87867,18 +87879,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -94195,7 +94208,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="LegendárioBR Games吉祥物">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · 教育游戏，不构成投资建议</p>
-    <p class="titulo-versao">版本 v544</p>
+    <p class="titulo-versao">版本 v545</p>
   </div>`;
 }
 function render(){
@@ -94637,18 +94650,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
@@ -100961,7 +100975,7 @@ function telaTitulo(){
       ${ARTE.marca?.mascote?`<img class="rodape-mascote" src="${ARTE.marca.mascote}" alt="Mascote da LegendárioBR Games">`:''}
     </div>
     <p class="titulo-rodape">© LegendárioBR Games · jogo educativo, não é recomendação de investimento</p>
-    <p class="titulo-versao">versão v544</p>
+    <p class="titulo-versao">versão v545</p>
   </div>`;
 }
 function render(){
@@ -101403,18 +101417,19 @@ function ceoReq(n){ const R=CEO_NIV[n]; if(!R) return []; const L=[
   return L; }
 const ceoPode=n=>ceoReq(n).every(x=>x[1]);
 const ceoMaxada=a=>a.tyc && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && !tycPodeLoja(a) && !a.tyc.obra && !a.tyc.obraLoja;
+const ceoSemTrab=a=>a.tyc && !a.tyc.obra && !a.tyc.obraLoja && TYC_KEYS.every(k=>tycNiv(a,k)>=tycNmax(a)) && (!tycPodeLoja(a) || CEO_NIV[ceoNivel()].loja<1);   // nada que o CEO possa fazer: setores no maximo e (sem loja possivel OU o nivel dele nao abre loja)
 const ceoCob=()=>{ const c=ceo(); if(c.on && !c.selInit){ c.selInit=1; ceoAjustarSelos(); } return ceoEmps().filter(a=>a.ceoSelo); };
 function ceoAjustarSelos(){
   const c=ceo(); if(!c.on) return; const E=ceoEmps(), cap=CEO_NIV[ceoNivel()].cob;
   (s.ativos||[]).forEach(a=>{ if(a.ceoSelo && !E.includes(a)) a.ceoSelo=false; });
   const todas=ceoOpcoes(true), temOp=new Set(todas.map(o=>o.a.uid)), custo={}; todas.forEach(o=>{ if(custo[o.a.uid]==null) custo[o.a.uid]=o.c; });
   E.forEach(a=>{ if(!a.ceoSelo) return; if(a.tyc.obra||a.tyc.obraLoja) return;
-    if(ceoMaxada(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
+    if(ceoMaxada(a)||ceoSemTrab(a)){ a.ceoSelo=false; a.ceoMan=null; return; }
     if(a.ceoMan==='off'){ a.ceoSelo=false; return; }
     if(a.ceoMan!=='on' && !temOp.has(a.uid) && !tycPodeLoja(a)) a.ceoSelo=false; });     // sem como evoluir agora (falta caixa): libera a vaga para quem consegue
   let cob=E.filter(a=>a.ceoSelo);
   if(cob.length>cap){ cob.sort((x,y)=>(y.ceoMan==='on')-(x.ceoMan==='on')||(y.valor||0)-(x.valor||0)); cob.slice(cap).forEach(a=>{ if(!a.tyc.obra&&!a.tyc.obraLoja) a.ceoSelo=false; }); cob=E.filter(a=>a.ceoSelo); }
-  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
+  const cand=E.filter(a=>!a.ceoSelo && !ceoMaxada(a) && !ceoSemTrab(a) && a.ceoMan!=='off').sort((x,y)=>{ const cx=custo[x.uid], cy=custo[y.uid]; if((cx!=null)!==(cy!=null)) return cx!=null?-1:1; if(cx!=null&&cy!=null&&cx!==cy) return cx-cy; return (y.valor||0)-(x.valor||0); });
   for(const a of cand){ if(cob.length>=cap) break; a.ceoSelo=true; cob.push(a); }
 }
 function ceoPromover(){ const c=ceo(), n=ceoNivel()+1; if(!c.on||n>5||!ceoPode(n)) return;
