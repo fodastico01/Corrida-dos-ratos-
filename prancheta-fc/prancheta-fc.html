@@ -1340,7 +1340,7 @@ const SND = (() => {
     oh() { if (!init() || muted) return; loadAll(); const bf = BUF.amb; if (!bf) return; const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = ctx.currentTime;
       s.buffer = bf; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2600, t + .5); f.frequency.linearRampToValueAtTime(700, t + 2.2);
       s.connect(f); f.connect(g); g.connect(master); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.2, t + .35); g.gain.exponentialRampToValueAtTime(.01, t + 2.2); s.start(t, Math.random() * 20); s.stop(t + 2.3); },
-    shot(res, post) { if (res === 'goal') return; if (res === 'miss' || post) api.oh(); else if (res === 'save') { api.save(); setTimeout(() => api.oh(), 350); } },
+    shot() {},
     save() { if (!init() || muted) return; burst(.18, .1, .25, .6, 2000); },
     applause() { if (!init() || muted) return; play('c1', .5, .3); },
   };
