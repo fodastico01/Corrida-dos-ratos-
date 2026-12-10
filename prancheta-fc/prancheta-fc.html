@@ -1248,7 +1248,7 @@ const SND = (() => {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return !!ctx; }
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ctx.destination);
+      master = ctx.createGain(); master.gain.value = muted ? 0 : .55; const cp = ctx.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; master.connect(cp); cp.connect(ctx.destination); if (ctx.state !== 'running') ctx.resume();
       const n = ctx.sampleRate * 3, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let l = 0;
       for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = (l + .06 * w) / 1.06; d[i] = l * 3.2; }  // ruído "marrom": som de multidão
       noiseBuf = b;
@@ -1280,20 +1280,21 @@ const SND = (() => {
     o2.type = 'sine'; o2.frequency.value = f * 2.01;
     trem.frequency.value = 38; tg.gain.value = .35; trem.connect(tg); tg.connect(g.gain);       // bolinha do apito
     const g2 = ctx.createGain(); g2.gain.value = .25; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(master);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.45, t + .02); g.gain.setValueAtTime(.45, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.8, t + .02); g.gain.setValueAtTime(.8, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur);
     [o, o2, trem].forEach(x => { x.start(t); x.stop(t + dur + .05); });
   };
   const thud = () => { const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); o.connect(g); g.connect(master); g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.start(t); o.stop(t + .2); };
   const api = {
     unlock: () => init(),
+    blip() { if (!ctx) return; whistle(0, .18, 2600); },
     muted: () => muted,
-    toggle() { muted = !muted; try { localStorage.setItem('pfc-mute', muted ? '1' : '0'); } catch (e) {} if (ctx) master.gain.value = muted ? 0 : .8; if (muted) api.ambStop(); return muted; },
+    toggle() { muted = !muted; try { localStorage.setItem('pfc-mute', muted ? '1' : '0'); } catch (e) {} if (ctx) master.gain.value = muted ? 0 : .55; if (!muted && init()) api.blip(); if (muted) api.ambStop(); return muted; },
     ambStart() {                                   // murmúrio constante da torcida durante a partida
       if (!init() || amb || muted) return;
       const s = noise(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
       bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = .5; s.connect(bp); bp.connect(g); g.connect(master);
-      g.gain.value = .0; g.gain.linearRampToValueAtTime(.22, ctx.currentTime + 1.5);
-      lfo.frequency.value = .23; lg.gain.value = .07; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+      g.gain.value = .0; g.gain.linearRampToValueAtTime(.55, ctx.currentTime + 1.5);
+      lfo.frequency.value = .23; lg.gain.value = .15; lfo.connect(lg); lg.connect(g.gain); lfo.start();
       amb = { s, g, lfo };
     },
     ambStop() { if (!amb) return; const a = amb; amb = null; try { a.g.gain.cancelScheduledValues(ctx.currentTime); a.g.gain.setValueAtTime(a.g.gain.value, ctx.currentTime); a.g.gain.linearRampToValueAtTime(0, ctx.currentTime + .6); a.s.stop(ctx.currentTime + .7); a.lfo.stop(ctx.currentTime + .7); } catch (e) {} },
@@ -1308,6 +1309,8 @@ const SND = (() => {
   };
   return api;
 })();
+
+try { ['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => { if (!SND.muted()) SND.unlock(); }, true)); } catch (e) {}
 
 </script>
 <script>
