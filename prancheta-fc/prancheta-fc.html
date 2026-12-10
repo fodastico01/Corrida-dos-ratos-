@@ -1328,7 +1328,8 @@ const SND = (() => {
         const s = ctx.createBufferSource(); s.buffer = BUF.amb; s.loop = true; s.connect(bus); s.start(0, 0); amb.s = s; bus.gain.linearRampToValueAtTime(.5, ctx.currentTime + 1.5); };
       go();
     },
-    heat(d) { if (!amb || !amb.s || muted) return; const k = Math.max(0, Math.min(1, (45 - d) / 25)), tg = .5 + .6 * k * k * (3 - 2 * k), now = ctx.currentTime;
+    _h() { return amb && amb.hv; },
+    heat(d) { if (!amb || !amb.s || muted) return; const k = Math.max(0, Math.min(1, (58 - d) / 30)), tg = .28 + 1.3 * k * k * (3 - 2 * k), now = ctx.currentTime;
       if (Math.abs(tg - (amb.hv || 0)) < .02) return; amb.hv = tg; amb.bus.gain.cancelScheduledValues(now); amb.bus.gain.setValueAtTime(amb.bus.gain.value, now); amb.bus.gain.linearRampToValueAtTime(tg, now + 1.2); },
     ambStop() { if (!amb) return; const a = amb; amb = null; clearTimeout(a.timer); clearTimeout(a.ch); try { a.bus.gain.cancelScheduledValues(ctx.currentTime); a.bus.gain.setValueAtTime(a.bus.gain.value, ctx.currentTime); a.bus.gain.linearRampToValueAtTime(0, ctx.currentTime + .5); a.s.stop(ctx.currentTime + .6); } catch (e) {} },
     kickoff() { if (!init() || muted) return; if (!play('wh', .9)) whistle(0, .6, 3400); },
@@ -1339,6 +1340,7 @@ const SND = (() => {
     oh() { if (!init() || muted) return; loadAll(); const bf = BUF.amb; if (!bf) return; const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = ctx.currentTime;
       s.buffer = bf; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2600, t + .5); f.frequency.linearRampToValueAtTime(700, t + 2.2);
       s.connect(f); f.connect(g); g.connect(master); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.2, t + .35); g.gain.exponentialRampToValueAtTime(.01, t + 2.2); s.start(t, Math.random() * 20); s.stop(t + 2.3); },
+    shot(res, post) { if (res === 'goal') return; if (res === 'miss' || post) api.oh(); else if (res === 'save') { api.save(); setTimeout(() => api.oh(), 350); } },
     save() { if (!init() || muted) return; burst(.18, .1, .25, .6, 2000); },
     applause() { if (!init() || muted) return; play('c1', .5, .3); },
   };
@@ -1526,7 +1528,7 @@ function create(m, kit, hooks) {
         const kx = res === 'save' ? ex : gk.x;
         gk.dive = T + .55; gk.diveT = T; gk.diveDir = side; gk.vx = (kx - gk.x) / T; gk.vy = (ky - gk.y) / T;
       }
-      this.gk = gk; this.a = a;
+      this.gk = gk; this.a = a; try { SND.shot(res, !!o.post); } catch (e) {}
     }, update() { return !P.fly; }, end() {
       if (!this.a) return;
       if (res === 'goal') { P.net[this.a.k] = 1; P.ball.z = .2; }
@@ -2873,7 +2875,7 @@ function updateLive() {
   const seen = m.events.slice(0, L.shown), goals = seen.filter(e => e.type === 'goal');
   const over = m.done && L.shown === m.events.length;
   const ng = goals.length; if (L.ng != null && ng > L.ng) { vib([40, 40, 90]); const sc = $('#sc'); sc.classList.remove(_t("gol")); void sc.offsetWidth; sc.classList.add(_t("gol")); } L.ng = ng;
-  { const pv = L.psh || 0; if (!L.quick && L.shown > pv && !L.fast) for (const e of m.events.slice(pv, L.shown)) { if (e.type === 'miss') SND.oh(); else if (e.type === 'save') SND.save(); else if (e.type === 'yellow' || e.type === 'red' || e.type === 'offside') SND.foul(); } L.psh = L.shown; }
+  { const pv = L.psh || 0; if (!L.quick && L.shown > pv && !L.fast) for (const e of m.events.slice(pv, L.shown)) { if (e.type === 'yellow' || e.type === 'red' || e.type === 'offside') SND.foul(); } L.psh = L.shown; }
   if (L.ng0 != null && ng > L.ng0 && !L.quick && !L.fast) SND.goal(); L.ng0 = ng;
   if (L.halftime && !L.htS) { L.htS = 1; SND.whistle2(); } if (!L.halftime) L.htS = 0;
   $('#sc').textContent = `${goals.filter(e => e.k === 0).length}–${goals.filter(e => e.k === 1).length}`;
