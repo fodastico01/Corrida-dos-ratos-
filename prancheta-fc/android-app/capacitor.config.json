@@ -1,0 +1,9 @@
+{
+  "appId": "br.com.legendariobr.pranchetafc",
+  "appName": "Prancheta FC",
+  "webDir": "www",
+  "backgroundColor": "#0b1410",
+  "android": {
+    "allowMixedContent": false
+  }
+}
