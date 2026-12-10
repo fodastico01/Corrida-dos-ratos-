@@ -1328,7 +1328,7 @@ const SND = (() => {
         const s = ctx.createBufferSource(); s.buffer = BUF.amb; s.loop = true; s.connect(bus); s.start(0, 0); amb.s = s; bus.gain.linearRampToValueAtTime(.5, ctx.currentTime + 1.5); };
       go();
     },
-    heat(d) { if (!amb || !amb.s || muted) return; const k = Math.max(0, Math.min(1, (45 - d) / 25)), tg = .45 + .55 * k * k * (3 - 2 * k), now = ctx.currentTime;
+    heat(d) { if (!amb || !amb.s || muted) return; const k = Math.max(0, Math.min(1, (45 - d) / 25)), tg = .35 + .95 * k * k * (3 - 2 * k), now = ctx.currentTime;
       if (Math.abs(tg - (amb.hv || 0)) < .02) return; amb.hv = tg; amb.bus.gain.cancelScheduledValues(now); amb.bus.gain.setValueAtTime(amb.bus.gain.value, now); amb.bus.gain.linearRampToValueAtTime(tg, now + 1.2); },
     ambStop() { if (!amb) return; const a = amb; amb = null; clearTimeout(a.timer); clearTimeout(a.ch); try { a.bus.gain.cancelScheduledValues(ctx.currentTime); a.bus.gain.setValueAtTime(a.bus.gain.value, ctx.currentTime); a.bus.gain.linearRampToValueAtTime(0, ctx.currentTime + .5); a.s.stop(ctx.currentTime + .6); } catch (e) {} },
     kickoff() { if (!init() || muted) return; if (!play('wh', .9)) whistle(0, .6, 3400); },
@@ -1336,7 +1336,9 @@ const SND = (() => {
     end() { if (!init() || muted) return; if (play('wh', .9)) { setTimeout(() => { try { play('wh', .9); } catch (e) {} }, 600); } else whistle(0, .3, 3400); },
     foul() { if (!init() || muted) return; if (!play('wh', .8)) whistle(0, .4, 3500); },
     goal() { if (!init() || muted) return; play(Math.random() < .5 ? 'c1' : 'c2', 1, .15); },
-    oh() { if (!init() || muted) return; thud(); },
+    oh() { if (!init() || muted) return; loadAll(); const bf = BUF.amb; if (!bf) return; const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(), t = ctx.currentTime;
+      s.buffer = bf; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(2600, t + .5); f.frequency.linearRampToValueAtTime(700, t + 2.2);
+      s.connect(f); f.connect(g); g.connect(master); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.6, t + .35); g.gain.exponentialRampToValueAtTime(.01, t + 2.2); s.start(t, Math.random() * 20); s.stop(t + 2.3); },
     save() { if (!init() || muted) return; burst(.18, .1, .25, .6, 2000); },
     applause() { if (!init() || muted) return; play('c1', .5, .3); },
   };
