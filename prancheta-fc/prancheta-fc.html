@@ -1328,6 +1328,8 @@ const SND = (() => {
         const s = ctx.createBufferSource(); s.buffer = BUF.amb; s.loop = true; s.connect(bus); s.start(0, 0); amb.s = s; bus.gain.linearRampToValueAtTime(.5, ctx.currentTime + 1.5); };
       go();
     },
+    heat(d) { if (!amb || !amb.s || muted) return; const k = Math.max(0, Math.min(1, (45 - d) / 25)), tg = .45 + .55 * k * k * (3 - 2 * k), now = ctx.currentTime;
+      if (Math.abs(tg - (amb.hv || 0)) < .02) return; amb.hv = tg; amb.bus.gain.cancelScheduledValues(now); amb.bus.gain.setValueAtTime(amb.bus.gain.value, now); amb.bus.gain.linearRampToValueAtTime(tg, now + 1.2); },
     ambStop() { if (!amb) return; const a = amb; amb = null; clearTimeout(a.timer); clearTimeout(a.ch); try { a.bus.gain.cancelScheduledValues(ctx.currentTime); a.bus.gain.setValueAtTime(a.bus.gain.value, ctx.currentTime); a.bus.gain.linearRampToValueAtTime(0, ctx.currentTime + .5); a.s.stop(ctx.currentTime + .6); } catch (e) {} },
     kickoff() { if (!init() || muted) return; if (!play('wh', .9)) whistle(0, .6, 3400); },
     whistle2() { if (!init() || muted) return; if (!play('wh', .9)) whistle(0, .25, 3400); },
@@ -2938,6 +2940,7 @@ function loop(ts) {
     if (L.running) for (let left = dt * ({ 1:1.7, 3:3.6, 8:8 })[L.speed]; left > 0; left -= .033) { L.pitch.update(Math.min(.033, left)); if (!L.pitch.busy()) break; }
   }
   const [g, W, H] = fit(cv, innerWidth < 700 ? .86 : .56);
+  try { if (L.running && !L.fast) { const bx = L.pitch.state.ball.x; SND.heat(Math.min(bx, 105 - bx)); } } catch (e) {}
   L.pitch.draw(g, W, H);
   L.raf = requestAnimationFrame(loop);
 }
