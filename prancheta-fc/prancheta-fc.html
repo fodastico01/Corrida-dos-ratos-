@@ -361,6 +361,13 @@ body.incup::before{content:"";position:fixed;inset:0;pointer-events:none;z-index
 .champ h1{font:800 34px/1.05 "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#ffd84a;text-shadow:0 2px 10px #000a;position:relative}
 .champ p{position:relative;color:#fff;max-width:320px}.champ button{position:relative;margin-top:14px;min-width:200px}
 @keyframes trp{0%,100%{transform:translateY(0) scale(1) rotate(-3deg)}50%{transform:translateY(-14px) scale(1.08) rotate(3deg)}}
+
+.modal.mc{align-items:center;padding:18px}
+.modal.mc .sheet{border-radius:24px;text-align:center;border:2px solid var(--cc);box-shadow:0 0 50px color-mix(in srgb,var(--cc) 55%,transparent),0 20px 60px #000c;animation:pop .35s cubic-bezier(.2,1.3,.4,1);padding-bottom:18px}
+.modal.mc .mtr{width:150px;height:150px;mix-blend-mode:screen;margin:-6px auto 0;display:block}
+.modal.mc .cupban{justify-content:center;text-align:center}.modal.mc .cupban img{display:none}
+.modal.mc .sheet p b{font-size:19px}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
 body{padding-top:env(safe-area-inset-top)}
 .top{top:env(safe-area-inset-top)}
 </style>
@@ -1227,7 +1234,7 @@ function endSeason() {
   free.slice(45).forEach(p => delete S.players[p.id]);
   for (let i = free.length; i < 25; i++) newPlayer(pick(['G','Z','L','M','M','A']), 52 + rnd() * 20, ri(18, 31));
   if (rnd() < .4) { const cc = pick(S.clubs), pr = newPlayer(pick(['A','M','Z','A']), ri(74, 80), ri(17, 19), null, ri(100, 106)); pr.prom = true; addTo(pr, cc); pr.years = 4; if (cc.human != null) news(_t("Surge uma promessa lendária: {0} ({1} anos) no {2}.",[pr.n,pr.age,cc.name]), cc.id); }
-  S.offers = []; S.auction = null; S.season++;
+  S.offers = []; S.auction = null; Object.values(S.players).forEach(p => { delete p.cgk; }); S.season++;
   newSchedule();
   rec.renewed = auto.filter(l => S.clubs[l[0]].human != null).map(l => _t("{0}: {1} renovado por {2} temporada(s), R$ {3} mil por rodada",[S.clubs[l[0]].tag,l[1],l[2],l[3]]));
   rec.left = left.filter(l => S.clubs[l[0]].human != null).map(l => `${S.clubs[l[0]].tag}: ${l[1]} (${l[2]})`);
@@ -1385,7 +1392,7 @@ function cupApply(d, ms) {
     const m = byKey[h + '-' + a]; if (!m) return;
     const r = { h, a, gh:m.sides[0].goals, ga:m.sides[1].goals };
     m.sides.forEach(s => s.used.forEach(x => { const p = x.p; if (p.newSus) { p.sus = 1; delete p.newSus; } if (p.newInj) { p.inj = p.newInj; delete p.newInj; } }));
-    for (const id in m.gsnap) { const p = S.players[id]; if (!p) continue; const dl = p.g - m.gsnap[id]; if (dl) { p.cg = (p.cg || 0) + dl; p.g = m.gsnap[id]; } }
+    for (const id in m.gsnap) { const p = S.players[id]; if (!p) continue; const dl = p.g - m.gsnap[id]; if (dl) { p.cg = (p.cg || 0) + dl; (p.cgk = p.cgk || {})[d.cup] = (p.cgk[d.cup] || 0) + dl; p.g = m.gsnap[id]; } }
     const hc = S.clubs[h]; if (hc.div < 4) book(hc, CUPNAME[d.cup] + _t(": bilheteria"), gate(m));
     out.push(r);
   });
@@ -3074,6 +3081,8 @@ function vCup(c, k) {
   if (C.champ != null) h += `<p>🏆 <b>${S.clubs[C.champ].name}</b></p>`;
   else { const d = S.cal && S.cal.find(x => x.cup === k && !x.res); h += d ? `<p class="sm mut">${_t("Próxima fase: {0}",[E.cupLabel(d)])}${d.at < 99 ? ` · ${_t("antes da rodada {0}",[d.at + 1])}` : ` · ${_t("fim da temporada")}`}</p>` : ''; }
   h += `</div>`;
+  { const tp = Object.values(S.players).filter(p => p.club != null && p.cgk && p.cgk[k]).sort((a, b) => b.cgk[k] - a.cgk[k]).slice(0, 8);
+    h += `<div class="card"><h3>${_t("Artilharia")} · ${E.CUPNAME[k]}</h3>${tp.map(p => `<div class="row between" style="padding:3px 0"><span>${esc(p.n)} <span class="mut sm">${S.clubs[p.club].tag}</span></span><b>${p.cgk[k]}</b></div>`).join('') || `<p class="mut">${_t("Sem gols ainda.")}</p>`}</div>`; }
   if (k === 'int') {
     h += `<div class="grid2">${C.groups.map((g, i) => `<div class="card"><h3>${_t("Grupo {0}",['ABCDEFGH'[i]])}</h3><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.rankG(g, C.gt).map((id, j) => `<tr class="${S.clubs[id].human != null ? 'me' : ''}${j < 2 ? ' zq' : ''}"><td class="l">${j + 1}</td><td class="l">${nm(id)}</td><td><b>${C.gt[id].pts}</b></td><td>${C.gt[id].j}</td><td>${C.gt[id].gp - C.gt[id].gc}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
   }
@@ -3093,7 +3102,8 @@ function playCup(d) {
     tab = 'table'; tdiv = d.cup; lastResults = null; setCupTheme(d.cup); save(); render(); setCupTheme(d.cup); scrollTo(0, 0);
     const nm = i => S.clubs[i].name, mine = res.filter(r => S.clubs[r.h].human != null || S.clubs[r.a].human != null);
     const won = d.st === 'f' && mine.some(r => r.w != null && S.clubs[r.w].human != null);
-    modal(`<div style="--cc:${CUPCOL[d.cup]}">${cupBan(d.cup, label.split(' · ').slice(1).join(' · '))}</div>${mine.map(r => `<p style="margin:8px 0"><b>${nm(r.h)} ${r.gh} – ${r.ga} ${nm(r.a)}</b>${r.ph != null ? `<br><span class="sm">${_t("Pênaltis {0} – {1}",[r.ph,r.pa])}</span>` : ''}${r.agg ? `<br><span class="sm">${_t("Agregado {0} – {1}",[r.agg[0],r.agg[1]])}</span>` : ''}${r.w != null ? `<br><span class="sm">${d.st === 'f' ? (S.clubs[r.w].human != null ? _t("🏆 Seu clube é o campeão!") : _t("Seu clube ficou com o vice-campeonato.")) : S.clubs[r.w].human != null ? _t("Seu clube avança!") : _t("Seu clube está eliminado.")}</span>` : ''}</p>`).join('')}`);
+    modal(`<img class="mtr" src="${TROPHY[d.cup]}" alt=""><div style="--cc:${CUPCOL[d.cup]}">${cupBan(d.cup, label.split(' · ').slice(1).join(' · '))}</div>${mine.map(r => `<p style="margin:8px 0"><b>${nm(r.h)} ${r.gh} – ${r.ga} ${nm(r.a)}</b>${r.ph != null ? `<br><span class="sm">${_t("Pênaltis {0} – {1}",[r.ph,r.pa])}</span>` : ''}${r.agg ? `<br><span class="sm">${_t("Agregado {0} – {1}",[r.agg[0],r.agg[1]])}</span>` : ''}${r.w != null ? `<br><span class="sm">${d.st === 'f' ? (S.clubs[r.w].human != null ? _t("🏆 Seu clube é o campeão!") : _t("Seu clube ficou com o vice-campeonato.")) : S.clubs[r.w].human != null ? _t("Seu clube avança!") : _t("Seu clube está eliminado.")}</span>` : ''}</p>`).join('')}`);
+    { const m = document.querySelector('.modal'); m.classList.add('mc'); m.style.setProperty('--cc', CUPCOL[d.cup]); }
     if (won) celebrate(d.cup, _t("{0} vence a final e leva o troféu!",[S.clubs[res.find(r => S.clubs[r.w].human != null).w].name]));
   };
   const next = () => { const x = queue.shift(); if (!x) return finish(); startLive(E.cupMake(x[0], x[1]), m => { done.push(m); next(); }, d.cup, d); };
