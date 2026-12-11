@@ -1744,7 +1744,7 @@ function create(m, kit, hooks) {
       P.att = a.k; P.owner = null; P.claim = null; P.spot = null;
       P.fly = { x0:P.ball.x, y0:P.ball.y, x1:end.x, y1:end.y, z0:P.ball.z, h:high ? Math.min(7, d * .16) : .15, T:Math.max(clamp(d / (high ? 24 : 29), .22, 1.6), Math.min(2.2, dist(b, end) / 10)), t:0, ai:!!o.ai, idle:!!o.idle, fk:!!o.fk, z1:o.z1, jump:o.jump ? { who:b, kind:o.jump } : null, to:b, off:(typeof o.off === 'function' ? !!o.off() : !!o.off) || (!P.noOff && isOffside(b)) };
     }, update() { return !P.fly && !P.claim; }, end() { const b = to(); if (b) b.force = null; } }),
-    dribble: (who, at, dur = .8, stop) => ({ by:who, start() { this.a = who(); if (!this.a) return true; if (stop && stop(this.a)) return true; P.owner = this.a; P.att = this.a.k; this.p = at(this.a); this.a.force = { x:this.p.x, y:this.p.y, v:.8 }; this.left = dur; },
+    dribble: (who, at, dur = .8, stop) => ({ by:who, start() { this.a = who(); if (!this.a) return true; if (stop && stop(this.a)) return true; P.owner = this.a; P.att = this.a.k; P.spot = null; P.claim = null; const bb = P.ball; if (!P.fly && dist(this.a, bb) > 1.2) { const dd = dist(this.a, bb) || 1; bb.x = this.a.x + (bb.x - this.a.x) / dd * 1.2; bb.y = this.a.y + (bb.y - this.a.y) / dd * 1.2; } this.p = at(this.a); this.a.force = { x:this.p.x, y:this.p.y, v:.8 }; this.left = dur; },
       update(dt) { this.left -= dt; return this.left <= 0 || dist(this.a, this.p) < 1 || !!(stop && stop(this.a)); }, end() { if (this.a) this.a.force = null; } }),
     carry: (at, spd = 26) => ({ start() {
       const e = at(), d = dist(P.ball, e); P.owner = null; P.claim = null;
@@ -2282,10 +2282,10 @@ function create(m, kit, hooks) {
         if (a && P.owner !== a && c.rebind && P.owner && P.owner.k === a.k && !P.fly) { c.rebind(P.owner); a = c.by(); }
         if (a && P.owner !== a) {
           if (P.owner && P.owner.k === a.k && !P.fly) { const o = P.owner; P.queue.unshift(S.pass(() => o, () => a, { at:() => ({ x:a.x, y:a.y }) }), c); P.cur = null; return; }
-          if (!reach(a)) { if (c.age > 8) { a.force = null; P.cur = null; } return; }
+          if (!reach(a)) { if (c.age > 3 && !P.fly && dist(a, P.ball) < 9) { P.spot = null; P.owner = a; P.claim = null; P.att = a.k; a.force = null; P.ball.x = a.x; P.ball.y = a.y; } else { if (c.age > 8) { a.force = null; P.cur = null; } return; } }
         }
       }
-      if (c.shotStep) { const a = c.by(); if (a && Math.abs(a.x - goalX(a.k)) > (c.sd || 27) + 3 && (c.tries = (c.tries || 0) + 1) < 4) { const spot = boxSpot(a.k); P.queue.unshift(S.dribble(() => a, () => spot, 6, p => Math.abs(p.x - goalX(a.k)) < (c.sd || 27)), c); P.cur = null; return; } }
+      if (c.shotStep) { const a = c.by(); if (a && Math.abs(a.x - goalX(a.k)) > (c.sd || 27) + 3 && (c.tries = (c.tries || 0) + 1) < 7) { const spot = boxSpot(a.k); P.queue.unshift(S.dribble(() => a, () => spot, 6, p => Math.abs(p.x - goalX(a.k)) < (c.sd || 27)), c); P.cur = null; return; } }
       c.on = true; c.age = 0;
       if (c.start && c.start() === true) { c.end && c.end(); P.cur = null; return; }
     }
