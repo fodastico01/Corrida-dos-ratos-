@@ -1196,7 +1196,7 @@ function endSeason() {
     if (c.human == null && c.squad.length > 26) squad(c).sort((a, b) => a.r - b.r).slice(0, c.squad.length - 24).forEach(removeFrom);
     // teto de caixa: o conselho recolhe parte do excesso
     const cap = 3000 + wageBill(c) * 8 + (c.human != null ? 45000 * FACM[c.div] : 0);
-    if (c.cash > cap) book(c, _t("Conselho: reinvestimento no clube"), -(c.cash - cap) * .6);
+    if (c.human == null && c.cash > cap) book(c, _t("Conselho: reinvestimento no clube"), -(c.cash - cap) * .6); // só clubes do computador: o caixa do jogador é dele
     if (c.human == null) { c.lineup = autoLineup(c); c.ticket = idealTicket(c); if (c.cash > 6000 && rnd() < .3) expand(c); }
     else c.lineup = autoLineup(c, c.lineup);
     squad(c).forEach(p => p.moral = clamp(p.moral * .5 + 35, 30, 90));
