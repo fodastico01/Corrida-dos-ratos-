@@ -349,7 +349,7 @@ table.cf .tg{font-weight:400}
 
 .dirimg.mid img{filter:none}
 
-table tr.zq td{background:#3ddc7a14}table tr.zq td:first-child{box-shadow:inset 3px 0 0 #3ddc7a}table tr.zqe td{border-bottom:2px solid #3ddc7a}table tr.zq.me td{background:linear-gradient(90deg,#c6f43228,#3ddc7a14)}
+table tr.zq td{background:#3ddc7a12}table tr.zr td{background:#ff5a5f12}table tr.zq.me td,table tr.zr.me td{background:#c6f43226}.seg2{display:grid;gap:6px;margin-bottom:8px}.seg2.s4{grid-template-columns:repeat(4,1fr)}.seg2.s3{grid-template-columns:repeat(3,1fr)}.seg2 button{padding:9px 4px;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cfx{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:14px}.cfx span.t{flex:1;min-width:0}.cfx span.t:last-child{text-align:right}.cfx b{white-space:nowrap}
 body{padding-top:env(safe-area-inset-top)}
 .top{top:env(safe-area-inset-top)}
 </style>
@@ -2978,11 +2978,12 @@ function vClub(c) {
 }
 function vTable(c) {
   const d = tdiv == null ? c.div : tdiv, S = G();
-  const cupBtns = ['nac', 'int', 'mun'].map(k => `<button data-a="div" data-id="${k}" class="${d === k ? 'on' : ''}">${E.CUPNAME[k]}</button>`).join('');
-  if (typeof d === 'string') return `<div class="row wraprow" style="margin-bottom:10px">${[0, 1, 2, 3].map(i => `<button data-a="div" data-id="${i}">${_t("Série {0}",['ABCD'[i]])}</button>`).join('')}${cupBtns}</div>${vCup(c, d)}`;
+  const SH = { nac:_t("Nacional"), int:_t("Internacional"), mun:_t("Mundial") };
+  const sel2 = `<div class="seg2 s4">${[0, 1, 2, 3].map(i => `<button data-a="div" data-id="${i}" class="${d === i ? 'on' : ''}">${_t("Série {0}",['ABCD'[i]])}</button>`).join('')}</div><div class="seg2 s3">${['nac', 'int', 'mun'].map(k => `<button data-a="div" data-id="${k}" class="${d === k ? 'on' : ''}">${SH[k]}</button>`).join('')}</div>`;
+  if (typeof d === 'string') return `${sel2}${vCup(c, d)}`;
   const top = Object.values(S.players).filter(p => p.club != null && S.clubs[p.club].div === d && p.g).sort((a, b) => b.g - a.g).slice(0, 8);
-  return `<div class="row wraprow" style="margin-bottom:10px">${[0, 1, 2, 3].map(i => `<button data-a="div" data-id="${i}" class="${d === i ? 'on' : ''}">${_t("Série {0}",['ABCD'[i]])}</button>`).join('')}${cupBtns}</div>
-  <div class="card"><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("col.V")}</th><th>${_t("col.E")}</th><th>${_t("col.D")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.standings(d).map((x, i) => `<tr class="${x.human != null ? 'me' : ''}${i < 4 ? ' zq' : ''}${i === 3 ? ' zqe' : ''}"><td class="l" style="color:${d === 0 && i > 7 ? 'var(--bad)' : d === 1 && i < 2 ? 'var(--good)' : 'inherit'}">${i + 1}</td><td class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c1};margin-right:6px"></span>${x.name}</td><td><b>${x.table.pts}</b></td><td>${x.table.j}</td><td>${x.table.v}</td><td>${x.table.e}</td><td>${x.table.d}</td><td>${x.table.gp - x.table.gc}</td></tr>`).join('')}</tbody></table></div>
+  return `${sel2}
+  <div class="card"><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("col.V")}</th><th>${_t("col.E")}</th><th>${_t("col.D")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.standings(d).map((x, i) => `<tr class="${x.human != null ? 'me' : ''}${i < 4 ? ' zq' : ''}${d < 3 && i >= 16 ? ' zr' : ''}"><td class="l">${i + 1}</td><td class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c1};margin-right:6px"></span>${x.name}</td><td><b>${x.table.pts}</b></td><td>${x.table.j}</td><td>${x.table.v}</td><td>${x.table.e}</td><td>${x.table.d}</td><td>${x.table.gp - x.table.gc}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>${_t("Artilharia")}</h3>${top.map(p => `<div class="row between" style="padding:3px 0"><span>${esc(p.n)} <span class="mut sm">${S.clubs[p.club].tag}</span></span><b>${p.g}</b></div>`).join('') || `<p class="mut">${_t("Sem gols ainda.")}</p>`}</div>
   <div class="card"><h3>${_t("Galeria de campeões")}</h3>${S.history.map(h => `<p style="padding:4px 0;border-bottom:1px solid var(--line)"><b>T${h.season}</b> ${h.a} <span class="mut sm">${_t("· B: {0} · artilheiro {1}",[h.b,h.scorer])}<br>${h.cups ? `<br>${_t("Copas: Nacional {0} · Internacional {1} · Mundial {2}",[h.cups.nac || '-',h.cups.int || '-',h.cups.mun || '-'])}` : ''}<br>${h.humans.map(x => `${esc(x.m)}: ${ORD(x.pos)} · ${_t("Série {0}",['ABCD'[x.div]])}`).join(' · ')}</span></p>`).join('') || `<p class="mut">${_t("A primeira temporada ainda está em jogo.")}</p>`}</div>`;
 }
@@ -3018,8 +3019,9 @@ function playRound() {
 
 const cupBanner = c => {
   const d = E.cupPending(); if (!d) return ''; const S = G(), nm = i => S.clubs[i].name;
-  const fx = E.cupFixtures(d).find(([h, a]) => h === c.id || a === c.id);
-  return `<div class="card" style="border-color:#3ddc7a"><div class="sm mut">${E.cupLabel(d)}</div>${fx ? `<div style="margin:4px 0"><b>${nm(fx[0])}</b> × <b>${nm(fx[1])}</b></div>` : `<div class="sm" style="margin:4px 0">${_t("Seu clube não joga esta fase.")}</div>`}<div class="sm mut">${_t("Esta fase de copa é jogada antes da próxima rodada do campeonato.")}</div></div>`;
+  const all = E.cupFixtures(d), mine = all.filter(([h, a]) => h === c.id || a === c.id), rest = all.filter(x => !mine.includes(x));
+  const ln = ([h, a], me) => `<div class="cfx"${me ? ' style="font-weight:700;color:var(--acc)"' : ''}><span class="t">${nm(h)}</span><b>×</b><span class="t">${nm(a)}</span></div>`;
+  return `<div class="card" style="border-color:#3ddc7a55"><div class="sm mut" style="margin-bottom:4px">${E.cupLabel(d)}</div>${mine.length ? mine.map(x => ln(x, 1)).join('') : `<div class="sm">${_t("Seu clube não joga esta fase.")}</div>`}${rest.length ? `<div class="sm mut" style="margin-top:6px">${_t("Outros jogos")}</div>${rest.map(x => ln(x)).join('')}` : ''}<div class="sm mut" style="margin-top:6px">${_t("Jogada antes da próxima rodada do campeonato.")}</div></div>`;
 };
 function vCup(c, k) {
   const S = G(), C = S.cup && S.cup[k]; if (!C) return `<div class="card mut">${_t("Copa ainda não disponível.")}</div>`;
@@ -3031,7 +3033,7 @@ function vCup(c, k) {
   else { const d = S.cal && S.cal.find(x => x.cup === k && !x.res); h += d ? `<p class="sm mut">${_t("Próxima fase: {0}",[E.cupLabel(d)])}${d.at < 99 ? ` · ${_t("antes da rodada {0}",[d.at + 1])}` : ` · ${_t("fim da temporada")}`}</p>` : ''; }
   h += `</div>`;
   if (k === 'int') {
-    h += `<div class="grid2">${C.groups.map((g, i) => `<div class="card"><h3>${_t("Grupo {0}",['ABCDEFGH'[i]])}</h3><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.rankG(g, C.gt).map((id, j) => `<tr class="${S.clubs[id].human != null ? 'me' : ''}${j < 2 ? ' zq' : ''}${j === 1 ? ' zqe' : ''}"><td class="l">${j + 1}</td><td class="l">${nm(id)}</td><td><b>${C.gt[id].pts}</b></td><td>${C.gt[id].j}</td><td>${C.gt[id].gp - C.gt[id].gc}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
+    h += `<div class="grid2">${C.groups.map((g, i) => `<div class="card"><h3>${_t("Grupo {0}",['ABCDEFGH'[i]])}</h3><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.rankG(g, C.gt).map((id, j) => `<tr class="${S.clubs[id].human != null ? 'me' : ''}${j < 2 ? ' zq' : ''}"><td class="l">${j + 1}</td><td class="l">${nm(id)}</td><td><b>${C.gt[id].pts}</b></td><td>${C.gt[id].j}</td><td>${C.gt[id].gp - C.gt[id].gc}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
   }
   const logs = (C.log || []).filter(l => !(k === 'int' && l.st === 'g')).slice().reverse();
   h += logs.map(l => `<div class="card"><h3>${esc(l.label)}</h3>${l.res.map(line).join('')}</div>`).join('');
