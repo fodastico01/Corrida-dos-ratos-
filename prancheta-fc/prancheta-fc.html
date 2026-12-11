@@ -3051,7 +3051,7 @@ function playCup(d) {
     if (!hx.length) { if (E.cupPending() || S.round < E.TOTAL()) return playRound(); tab = 'home'; save(); render(); scrollTo(0, 0); return; }
     tab = 'table'; tdiv = d.cup; lastResults = null; save(); render(); scrollTo(0, 0);
     const nm = i => S.clubs[i].name, mine = res.filter(r => S.clubs[r.h].human != null || S.clubs[r.a].human != null);
-    modal(`<h2>${esc(label)}</h2>${mine.map(r => `<p style="margin:8px 0"><b>${nm(r.h)} ${r.gh} – ${r.ga} ${nm(r.a)}</b>${r.ph != null ? `<br><span class="sm">${_t("Pênaltis {0} – {1}",[r.ph,r.pa])}</span>` : ''}${r.agg ? `<br><span class="sm">${_t("Agregado {0} – {1}",[r.agg[0],r.agg[1]])}</span>` : ''}${r.w != null ? `<br><span class="sm">${S.clubs[r.w].human != null ? _t("Seu clube avança!") : _t("Seu clube está eliminado.")}</span>` : ''}</p>`).join('')}`);
+    modal(`<h2>${esc(label)}</h2>${mine.map(r => `<p style="margin:8px 0"><b>${nm(r.h)} ${r.gh} – ${r.ga} ${nm(r.a)}</b>${r.ph != null ? `<br><span class="sm">${_t("Pênaltis {0} – {1}",[r.ph,r.pa])}</span>` : ''}${r.agg ? `<br><span class="sm">${_t("Agregado {0} – {1}",[r.agg[0],r.agg[1]])}</span>` : ''}${r.w != null ? `<br><span class="sm">${d.st === 'f' ? (S.clubs[r.w].human != null ? _t("🏆 Seu clube é o campeão!") : _t("Seu clube ficou com o vice-campeonato.")) : S.clubs[r.w].human != null ? _t("Seu clube avança!") : _t("Seu clube está eliminado.")}</span>` : ''}</p>`).join('')}`);
   };
   const next = () => { const x = queue.shift(); if (!x) return finish(); startLive(E.cupMake(x[0], x[1]), m => { done.push(m); next(); }); };
   next();
