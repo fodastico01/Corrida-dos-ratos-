@@ -2686,27 +2686,28 @@ function renderNew() {
 const clamp01 = x => Math.max(0, Math.min(1, x));
 
 const nextMatch = c => (G().schedule[G().round] || []).find(m => m.includes(c.id));
+const cupFx = c => { const d = E.cupPending(); if (!d) return null; const f = E.cupFixtures(d).find(([h, a]) => h === c.id || a === c.id); return f ? { d, f } : null; };
 function vHome(c) {
   const S = G();
-  if (S.round >= E.TOTAL()) return `<div class="card" style="text-align:center"><h2>${_t("Temporada encerrada")}</h2><p class="mut">${_t("Campeão da Série A: {0}",[E.standings(0)[0].name])}</p><p class="sm" style="margin-top:8px">${(tb => `${_t("Você terminou em")} <b>${ORD(tb.indexOf(c) + 1)}</b> ${_t("na Série {0}. Premiação ao virar a temporada:",['ABCD'[c.div]])} <b class="good">+${money(E.prizeFor(c.div, tb.indexOf(c)))}</b>${tb.indexOf(c) < 3 && c.div > 0 ? ` ${_t("e bônus de acesso de")} <b class="good">+${money(E.ACC[c.div - 1])}</b>` : ''}.`)(E.standings(c.div))}</p></div>${E.cupPending() ? `${cupBanner(c)}<button class="pri wide" data-a="advance">${_t("Jogar o Mundial de Clubes")}</button>` : `<button class="pri wide" data-a="newseason">${_t("Virar a temporada")}</button>`}`;
-  const m = nextMatch(c), h = S.clubs[m[0]], a = S.clubs[m[1]], opp = h === c ? a : h;
+  if (S.round >= E.TOTAL()) return `<div class="card" style="text-align:center"><h2>${_t("Temporada encerrada")}</h2><p class="mut">${_t("Campeão da Série A: {0}",[E.standings(0)[0].name])}</p><p class="sm" style="margin-top:8px">${(tb => `${_t("Você terminou em")} <b>${ORD(tb.indexOf(c) + 1)}</b> ${_t("na Série {0}. Premiação ao virar a temporada:",['ABCD'[c.div]])} <b class="good">+${money(E.prizeFor(c.div, tb.indexOf(c)))}</b>${tb.indexOf(c) < 3 && c.div > 0 ? ` ${_t("e bônus de acesso de")} <b class="good">+${money(E.ACC[c.div - 1])}</b>` : ''}.`)(E.standings(c.div))}</p></div>${E.cupPending() ? `<p class="sm mut" style="margin:8px 0">${cupFx(c) ? esc(E.cupLabel(E.cupPending())) : _t("Seu clube não está no Mundial.")}</p><button class="pri wide" data-a="advance">${_t("Jogar o Mundial de Clubes")}</button>` : `<button class="pri wide" data-a="newseason">${_t("Virar a temporada")}</button>`}`;
+  const cx = cupFx(c), m = cx ? cx.f : nextMatch(c), h = S.clubs[m[0]], a = S.clubs[m[1]], opp = h === c ? a : h;
   const avg = x => Math.round(E.autoLineup(x).filter(Boolean).reduce((q, i) => q + P(i).r, 0) / 11);
   const offers = S.offers.filter(o => o.to === c.id);
   const bad = c.lineup.filter(i => !i || !E.available(P(i))).length;
   const last = S.turn === humans().length - 1;
   const t = S.clubs.filter(x => x.div === c.div), tb = E.standings(c.div), pos = tb.indexOf(c), N = S.schedule.length;
-  const cal = E.calendar(S.season, S.round, m[0]), ah = avg(h), aa = avg(a), pc = Math.round(ah / (ah + aa) * 100);
+  const cal = cx ? { long:E.cupLabel(cx.d), hour:'', name:'' } : E.calendar(S.season, S.round, m[0]), ah = avg(h), aa = avg(a), pc = Math.round(ah / (ah + aa) * 100);
   const pills = x => (x.results.slice(-5).map(r => `<i class="pl ${r === 'V' ? 'v' : r === 'D' ? 'd' : 'e'}">${r}</i>`).join('') || `<span class="mut sm">${_t("sem jogos")}</span>`);
   const fx = []; for (let r = S.round + 1; r < N && fx.length < 4; r++) { const mm = S.schedule[r].find(x => x.includes(c.id)); if (mm) { const home = mm[0] === c.id, o = S.clubs[home ? mm[1] : mm[0]]; fx.push({ r, home, o, cal:E.calendar(S.season, r, mm[0]) }); } }
   const lo = Math.max(0, Math.min(pos - 2, tb.length - 5)), mini = tb.slice(lo, lo + 5);
   const sq = E.squad(c), out = sq.filter(p => !E.available(p)).sort((a, b) => b.r - a.r), tired = sq.filter(p => E.available(p) && p.fit < 70).length, scorer = sq.slice().sort((a, b) => (b.g || 0) - (a.g || 0))[0];
   const zone = pos < 4 ? 'good' : pos >= tb.length - 4 ? 'bad' : '';
-  return `${cupBanner(c)}<div class="card hero"><div class="row between sm mut" style="margin-bottom:10px"><span>${_t("Rodada {0} de {1} · Série {2}",[S.round + 1,N,'ABCD'[c.div]])}</span><span class="tag ${h === c ? 'st' : ''}">${h === c ? _t("EM CASA") : _t("Fora").toUpperCase()}</span></div>
+  return `<div class="card hero"><div class="row between sm mut" style="margin-bottom:10px"><span>${cx ? esc(E.cupLabel(cx.d)) : _t("Rodada {0} de {1} · Série {2}",[S.round + 1,N,'ABCD'[c.div]])}</span><span class="tag ${h === c ? 'st' : ''}">${h === c ? _t("EM CASA") : _t("Fora").toUpperCase()}</span></div>
   <div class="score"><div>${badge(h, true)}<div class="name">${h.name}</div><div class="pills">${pills(h)}</div></div><div class="big mut" style="font-size:26px">×</div><div>${badge(a, true)}<div class="name">${a.name}</div><div class="pills">${pills(a)}</div></div></div>
   <div class="vs"><span>${ah}</span><div class="vsbar"><b style="width:${pc}%"></b></div><span>${aa}</span></div><div class="sm mut" style="text-align:center;margin-top:2px">${_t("força dos titulares")}</div>
-  <p class="sm" style="margin-top:10px;text-align:center">${cal.long} · ${cal.hour} <span class="mut">(${cal.name.toLowerCase()})</span></p>
+  <p class="sm" style="margin-top:10px;text-align:center">${cx ? `${cal.long} <span class="mut">${_t("(antes da rodada {0})",[S.round + 1])}</span>` : `${cal.long} · ${cal.hour} <span class="mut">(${cal.name.toLowerCase()})</span>`}</p>
   <p class="sm mut" style="margin-top:6px;text-align:center">${_t("Olheiro: {0} joga {1}, {2}.",[opp.name,opp.form,E.STYLE[opp.style].n.toLowerCase()])}</p></div>
-  <button class="pri wide" data-a="advance">${last ? _t("Jogar rodada") : _t("Pronto, passar a vez")}</button><div style="height:4px"></div>
+  <button class="pri wide" data-a="advance">${last ? (cx ? _t("Jogar partida") : _t("Jogar rodada")) : _t("Pronto, passar a vez")}</button><div style="height:4px"></div>${cupBanner(c)}
   ${(b => b.trust < 40 ? `<div class="card warn" style="margin-bottom:10px"><b>${_t("Diretoria {0}.",[b.trust < 22 ? _t("prestes a demitir você") : 'insatisfeita'])}</b> ${b.low ? _t("Mais {0} rodada(s) assim e você é demitido. ",[Math.max(1, 8 - b.low)]) : ''}<button style="margin-top:8px" data-a="godir">${_t("Ver diretoria")}</button></div>` : '')(E.ensureBoard(c))}
   <div class="tiles"><div class="tile"><div class="sm mut">${_t("Posição")}</div><div class="num ${zone}">${ORD(pos + 1)}</div><div class="sm mut">${_t("de {0}",[tb.length])}</div></div><div class="tile"><div class="sm mut">${_t("Pontos")}</div><div class="num">${c.table.pts}</div><div class="sm mut">${_t("{0} jogos",[c.table.j])}</div></div><div class="tile"><div class="sm mut">${_t("Caixa")}</div><div class="num">${money(c.cash)}</div></div><div class="tile"><div class="sm mut">${_t("Torcida")}</div><div class="num">${Math.round(c.fans)}%</div></div></div>
   ${(n => n < -5 ? `<div class="card warn"><b>${_t("Finanças no vermelho:")}</b> ${_t("o clube perde cerca de {0} por rodada{1}. Veja em Clube > Finanças (folha, ingresso e patrocínio).",[money(Math.round(-n)),c.cash > 0 ? _t("; o caixa de {0} dura uns {1} jogos",[money(Math.round(c.cash)),Math.floor(c.cash / -n)]) : ''])}<br><button style="margin-top:8px" data-a="gofin">${_t("Abrir finanças")}</button></div>` : '')(netRound(c))}
@@ -3018,10 +3019,10 @@ function playRound() {
 
 
 const cupBanner = c => {
-  const d = E.cupPending(); if (!d) return ''; const S = G(), nm = i => S.clubs[i].name;
-  const all = E.cupFixtures(d), mine = all.filter(([h, a]) => h === c.id || a === c.id), rest = all.filter(x => !mine.includes(x));
-  const ln = ([h, a], me) => `<div class="cfx"${me ? ' style="font-weight:700;color:var(--acc)"' : ''}><span class="t">${nm(h)}</span><b>×</b><span class="t">${nm(a)}</span></div>`;
-  return `<div class="card" style="border-color:#3ddc7a55"><div class="sm mut" style="margin-bottom:4px">${E.cupLabel(d)}</div>${mine.length ? mine.map(x => ln(x, 1)).join('') : `<div class="sm">${_t("Seu clube não joga esta fase.")}</div>`}${rest.length ? `<div class="sm mut" style="margin-top:6px">${_t("Outros jogos")}</div>${rest.map(x => ln(x)).join('')}` : ''}<div class="sm mut" style="margin-top:6px">${_t("Jogada antes da próxima rodada do campeonato.")}</div></div>`;
+  const d = E.cupPending(); if (!d || !cupFx(c)) return '';
+  const S = G(), nm = i => S.clubs[i].name, rest = E.cupFixtures(d).filter(([h, a]) => h !== c.id && a !== c.id);
+  if (!rest.length) return '';
+  return `<div class="card"><div class="sm mut" style="margin-bottom:4px">${_t("Outros jogos: {0}",[esc(E.cupLabel(d))])}</div>${rest.map(([h, a]) => `<div class="cfx"><span class="t">${nm(h)}</span><b>×</b><span class="t">${nm(a)}</span></div>`).join('')}</div>`;
 };
 function vCup(c, k) {
   const S = G(), C = S.cup && S.cup[k]; if (!C) return `<div class="card mut">${_t("Copa ainda não disponível.")}</div>`;
