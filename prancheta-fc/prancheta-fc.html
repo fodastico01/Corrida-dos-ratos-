@@ -628,6 +628,7 @@ function weighted(list, fn) {
 }
 const ev = (m, type, k, text) => { const e = { min:m.min, type, k, text }; m.events.push(e); return e; };
 
+const CH_K = .15, CH_E = 1.3;
 function step(m) {
   if (m.done) return [];
   const before = m.events.length;
@@ -640,7 +641,8 @@ function step(m) {
   s.poss++;
   m.momentum.push((k === 0 ? 1 : -1) * (.15 + rnd() * .2));
   const ratio = st[k].att / st[1 - k].def;
-  let chanceP = .183 * ratio ** 2.4;
+  let chanceP = CH_K * ratio ** CH_E;
+  if (chanceP > .22) chanceP = .22 + .16 * (1 - Math.exp(-(chanceP - .22) / .16)); // teto: nem o maior massacre passa de ~1 ataque a cada 2,6 minutos
   if (o.t.ment === 'ofensivo') chanceP *= 1.07;
   if (s.t.ment === 'retranca') chanceP *= .93;
   if (m.min > 75 && s.goals < o.goals) chanceP *= 1.12;
@@ -692,7 +694,7 @@ function attack(m, k, st) {
   if (s.t.style === 'contra' && o.t.ment === 'ofensivo') q *= 1.15;
   s.shots++; s.xg += q; if (mode === 'fk') o.fouls++;
   const finisher = who.p.r * (.88 + .12 * who.p.fit / 100) * (who.p.trait === 'art' ? 1.07 : 1);
-  const pg = clamp(q * (finisher / st[1 - k].gk) ** 1.5 * 1.0, .01, .8);
+  const pg = clamp(q * Math.min(2.2, (finisher / st[1 - k].gk) ** 1.5), .01, .6);
   const keeper = o.on.find(x => x.slot === 'G'), kn = keeper ? keeper.p.n : 'O goleiro';
   const act = { t:'shot', k, pid:who.p.id, aid:assist ? assist.p.id : null, res:'miss', corner:false, mode };
   if (mode === 'cor') { act.how = 'head'; s.corners++; }
