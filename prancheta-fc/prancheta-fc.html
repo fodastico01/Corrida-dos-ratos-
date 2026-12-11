@@ -348,6 +348,8 @@ table.cf .tg{font-weight:400}
 @media (prefers-reduced-motion:reduce){.fc.prom::before,.pcard.prom::before{animation:none!important}}
 
 .dirimg.mid img{filter:none}
+
+table tr.zq td{background:#3ddc7a14}table tr.zq td:first-child{box-shadow:inset 3px 0 0 #3ddc7a}table tr.zqe td{border-bottom:2px solid #3ddc7a}table tr.zq.me td{background:linear-gradient(90deg,#c6f43228,#3ddc7a14)}
 body{padding-top:env(safe-area-inset-top)}
 .top{top:env(safe-area-inset-top)}
 </style>
@@ -2811,7 +2813,7 @@ function vTable(c) {
   const d = tdiv == null ? c.div : tdiv, S = G();
   const top = Object.values(S.players).filter(p => p.club != null && S.clubs[p.club].div === d && p.g).sort((a, b) => b.g - a.g).slice(0, 8);
   return `<div class="row" style="margin-bottom:10px">${[0, 1, 2, 3].map(i => `<button data-a="div" data-id="${i}" class="${d === i ? 'on' : ''}">${_t("Série {0}",['ABCD'[i]])}</button>`).join('')}</div>
-  <div class="card"><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("col.V")}</th><th>${_t("col.E")}</th><th>${_t("col.D")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.standings(d).map((x, i) => `<tr class="${x.human != null ? 'me' : ''}"><td class="l" style="color:${d === 0 && i > 7 ? 'var(--bad)' : d === 1 && i < 2 ? 'var(--good)' : 'inherit'}">${i + 1}</td><td class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c1};margin-right:6px"></span>${x.name}</td><td><b>${x.table.pts}</b></td><td>${x.table.j}</td><td>${x.table.v}</td><td>${x.table.e}</td><td>${x.table.d}</td><td>${x.table.gp - x.table.gc}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><table><thead><tr><th class="l">#</th><th class="l">${_t("Clube")}</th><th>${_t("col.P")}</th><th>${_t("col.J")}</th><th>${_t("col.V")}</th><th>${_t("col.E")}</th><th>${_t("col.D")}</th><th>${_t("SG")}</th></tr></thead><tbody>${E.standings(d).map((x, i) => `<tr class="${x.human != null ? 'me' : ''}${i < 4 ? ' zq' : ''}${i === 3 ? ' zqe' : ''}"><td class="l" style="color:${d === 0 && i > 7 ? 'var(--bad)' : d === 1 && i < 2 ? 'var(--good)' : 'inherit'}">${i + 1}</td><td class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c1};margin-right:6px"></span>${x.name}</td><td><b>${x.table.pts}</b></td><td>${x.table.j}</td><td>${x.table.v}</td><td>${x.table.e}</td><td>${x.table.d}</td><td>${x.table.gp - x.table.gc}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>${_t("Artilharia")}</h3>${top.map(p => `<div class="row between" style="padding:3px 0"><span>${esc(p.n)} <span class="mut sm">${S.clubs[p.club].tag}</span></span><b>${p.g}</b></div>`).join('') || `<p class="mut">${_t("Sem gols ainda.")}</p>`}</div>
   <div class="card"><h3>${_t("Galeria de campeões")}</h3>${S.history.map(h => `<p style="padding:4px 0;border-bottom:1px solid var(--line)"><b>T${h.season}</b> ${h.a} <span class="mut sm">${_t("· B: {0} · artilheiro {1}",[h.b,h.scorer])}<br>${h.humans.map(x => `${esc(x.m)}: ${ORD(x.pos)} · ${_t("Série {0}",['ABCD'[x.div]])}`).join(' · ')}</span></p>`).join('') || `<p class="mut">${_t("A primeira temporada ainda está em jogo.")}</p>`}</div>`;
 }
