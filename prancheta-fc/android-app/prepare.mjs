@@ -34,7 +34,7 @@ fs.writeFileSync(path.join(www, 'fonts', 'fonts.css'), css);
 //    ADMOB_INTERSTITIAL_ID=ca-app-pub-.../... -> anuncio real
 const idAd = process.env.ADMOB_INTERSTITIAL_ID || '';
 const teste = idAd === 'TESTE';
-const cfg = { ativo: !!idAd, teste, intersticial: teste ? 'ca-app-pub-3940256099942544/1033173712' : idAd, produto: process.env.IAP_PRODUCT_ID || 'remover_anuncios' };
+const cfg = { ativo: !!idAd, teste, intersticial: teste ? 'ca-app-pub-3940256099942544/1033173712' : idAd, produto: process.env.IAP_PRODUCT_ID || 'remover_anuncios', apoio: process.env.IAP_SUPPORT_ID || 'apoiar_criador' };
 if (!cfg.ativo) console.warn('AVISO: sem ADMOB_INTERSTITIAL_ID; anuncios desligados');
 fs.writeFileSync(path.join(www, 'ads-config.js'), 'window.__ADS_CFG=' + JSON.stringify(cfg) + ';\n');
 fs.copyFileSync(path.join(import.meta.dirname, 'ads.js'), path.join(www, 'ads.js'));

@@ -1,6 +1,6 @@
 # Prancheta FC: textos da Google Play
 
-Pacote: br.com.legendariobr.pranchetafc | Produto de compra única (inapp): remover_anuncios | Preço: US$ 2,99 (BR R$ 14,90)
+Pacote: br.com.legendariobr.pranchetafc | Produtos de compra única (inapp): remover_anuncios e apoiar_criador | Preço de cada um: US$ 3,99 (BR R$ 14,90). Quem apoia o criador também fica sem anúncios.
 Política de privacidade: https://fodastico01.github.io/Corrida-dos-ratos-/prancheta-fc/privacidade.html
 Categoria: Esportes > ou Jogos > Esportes. Classificação: 12+. Contém anúncios: sim. Compras no app: sim.
 

@@ -8,16 +8,17 @@
   try{ document.documentElement.classList.add('nativo'); }catch(e){}
   var CFG = window.__ADS_CFG || {};
   var AdMob = C.Plugins && C.Plugins.AdMob, Compra = C.Plugins && C.Plugins.NativePurchases;
-  var PRODUTO = CFG.produto || 'remover_anuncios';
+  var PRODUTO = CFG.produto || 'remover_anuncios', APOIO = CFG.apoio || 'apoiar_criador';
   var CHAVE = 'prancheta-sem-anuncios';
   var INTERVALO = 4*60*1000;           // no máximo 1 anúncio a cada 4 minutos
   var ATRASO_INICIAL = 3*60*1000;      // nada nos 3 primeiros minutos do app
   var inicio = Date.now(), ultimo = 0, pronto = false, carregando = false, iniciado = false;
-  var preco = '', consentimentoOpcoes = false;
+  var preco = '', precoApoio = '', consentimentoOpcoes = false;
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function semAnuncios(){ return lsGet(CHAVE)==='1'; }
+  function apoiador(){ return lsGet('prancheta-apoiador')==='1'; }
 
   /* ---------- textos (por idioma do jogo) ---------- */
   var T = {
@@ -67,13 +68,19 @@
   function ap(){ var l = String(document.documentElement.lang||'pt'); return AP[l] || AP[l.split('-')[0]] || AP.en; }
 
   /* ---------- compra ---------- */
-  function ehComprado(lista){
-    return (lista||[]).some(function(p){ return p.productIdentifier===PRODUTO && (p.purchaseState==='PURCHASED' || p.purchaseState==='1' || p.purchaseState===undefined); });
+  function ehComprado(lista, id){
+    return (lista||[]).some(function(p){ return (!id || p.productIdentifier===id) && (p.productIdentifier===PRODUTO || p.productIdentifier===APOIO) && (p.purchaseState==='PURCHASED' || p.purchaseState==='1' || p.purchaseState===undefined); });
+  }
+  function gravar(lista){
+    var apoio = ehComprado(lista, APOIO), rem = ehComprado(lista, PRODUTO);
+    lsSet('prancheta-apoiador', apoio ? '1' : '0');
+    lsSet(CHAVE, (apoio || rem) ? '1' : '0');   // quem apoia o criador também fica sem anúncios
+    return apoio || rem;
   }
   function conferirCompra(){
     if(!Compra) return Promise.resolve();
     return Compra.getPurchases({productType:'inapp'}).then(function(r){
-      lsSet(CHAVE, ehComprado(r && r.purchases) ? '1' : '0'); atualizarUI();
+      gravar(r && r.purchases); atualizarUI();
     }).catch(function(){});
   }
   function carregarPreco(){
@@ -81,15 +88,19 @@
     Compra.getProduct({productIdentifier:PRODUTO, productType:'inapp'}).then(function(r){
       if(r && r.product && r.product.priceString){ preco=r.product.priceString; atualizarUI(); }
     }).catch(function(){});
+    Compra.getProduct({productIdentifier:APOIO, productType:'inapp'}).then(function(r){
+      if(r && r.product && r.product.priceString){ precoApoio=r.product.priceString; atualizarUI(); }
+    }).catch(function(){});
   }
-  function comprar(){
+  function comprar(id){
+    id = id || PRODUTO;
     if(!Compra){ toast(tx().fail); return; }
-    Compra.purchaseProduct({productIdentifier:PRODUTO, productType:'inapp', quantity:1}).then(function(){
-      lsSet(CHAVE,'1'); atualizarUI(); toast(tx().ok);
+    Compra.purchaseProduct({productIdentifier:id, productType:'inapp', quantity:1}).then(function(){
+      lsSet(CHAVE,'1'); if(id===APOIO) lsSet('prancheta-apoiador','1'); atualizarUI(); toast(tx().ok);
     }).catch(function(e){
       var m=String((e&&e.message)||e||'');
       if(/cancel/i.test(m)) return;
-      if(/already|owned/i.test(m)){ lsSet(CHAVE,'1'); atualizarUI(); toast(tx().ok); return; }
+      if(/already|owned/i.test(m)){ lsSet(CHAVE,'1'); if(id===APOIO) lsSet('prancheta-apoiador','1'); atualizarUI(); toast(tx().ok); return; }
       toast(tx().fail);
     });
   }
@@ -98,7 +109,7 @@
     Compra.restorePurchases().catch(function(){}).then(function(){
       return Compra.getPurchases({productType:'inapp'});
     }).then(function(r){
-      if(ehComprado(r && r.purchases)){ lsSet(CHAVE,'1'); atualizarUI(); toast(tx().rest); }
+      if(gravar(r && r.purchases)){ atualizarUI(); toast(tx().rest); }
       else toast(tx().none);
     }).catch(function(){ toast(tx().fail); });
   }
@@ -220,9 +231,11 @@
   function secao(){
     var t = tx(), comp = semAnuncios(), h = '<div class="ads-secao" style="margin-top:12px;text-align:center">';
     if(CFG.ativo){
-      if(comp) h += '<div class="sm mut" style="margin-bottom:8px">'+t.ok+'</div>';
-      else h += '<div class="row" style="gap:8px"><button class="grow" data-ads="comprar" style="min-height:40px;font-size:14px;text-transform:none;letter-spacing:0">'+t.rem+(preco?' · '+preco:'')+'</button><button class="grow" data-ads="restaurar" style="min-height:40px;font-size:14px;text-transform:none;letter-spacing:0">'+t.res+'</button></div>'
-        + (consentimentoOpcoes ? '<button class="wide" data-ads="consentimento" style="margin-top:8px;min-height:40px;font-size:14px;text-transform:none;letter-spacing:0">'+t.cons+'</button>' : '');
+      var A = ap(), bs = 'min-height:40px;font-size:14px;text-transform:none;letter-spacing:0';
+      if(comp) h += '<div class="sm mut" style="margin-bottom:8px">'+(apoiador() ? '♥ '+A.b+' · '+t.ok : t.ok)+'</div>';
+      else h += '<div class="row" style="gap:8px"><button class="grow" data-ads="comprar" style="'+bs+'">'+t.rem+(preco?' · '+preco:'')+'</button><button class="grow" data-ads="restaurar" style="'+bs+'">'+t.res+'</button></div>';
+      if(!apoiador()) h += '<div class="sm mut" style="margin:10px 0 6px">'+A.d+'</div><button class="wide" data-ads="apoiar" style="'+bs+'">♥ '+A.b+(precoApoio?' · '+precoApoio:'')+'</button>';
+      if(!comp && consentimentoOpcoes) h += '<button class="wide" data-ads="consentimento" style="margin-top:8px;'+bs+'">'+t.cons+'</button>';
     }
     h += '<div class="row" style="gap:8px;margin-top:8px"><button class="grow" data-ads="avaliar" style="min-height:40px;font-size:14px;text-transform:none;letter-spacing:0">★ '+t.av+'</button><button class="grow" data-ads="privacidade" style="min-height:40px;font-size:14px;text-transform:none;letter-spacing:0">'+t.priv+'</button></div></div>';
     return h;
@@ -242,7 +255,8 @@
     var el = ev.target && ev.target.closest && ev.target.closest('[data-ads]'); if(!el) return;
     ev.preventDefault(); ev.stopPropagation();
     var a = el.getAttribute('data-ads');
-    if(a==='comprar') comprar();
+    if(a==='comprar') comprar(PRODUTO);
+    else if(a==='apoiar') comprar(APOIO);
     else if(a==='restaurar') restaurar();
     else if(a==='consentimento' && AdMob) AdMob.showPrivacyOptionsForm().catch(function(){});
     else if(a==='avaliar') window.open('https://play.google.com/store/apps/details?id=br.com.legendariobr.pranchetafc','_blank');
