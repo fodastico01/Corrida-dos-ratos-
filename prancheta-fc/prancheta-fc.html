@@ -1744,7 +1744,7 @@ function create(m, kit, hooks) {
       P.att = a.k; P.owner = null; P.claim = null; P.spot = null;
       P.fly = { x0:P.ball.x, y0:P.ball.y, x1:end.x, y1:end.y, z0:P.ball.z, h:high ? Math.min(7, d * .16) : .15, T:Math.max(clamp(d / (high ? 24 : 29), .22, 1.6), Math.min(2.2, dist(b, end) / 10)), t:0, ai:!!o.ai, idle:!!o.idle, fk:!!o.fk, z1:o.z1, jump:o.jump ? { who:b, kind:o.jump } : null, to:b, off:(typeof o.off === 'function' ? !!o.off() : !!o.off) || (!P.noOff && isOffside(b)) };
     }, update() { return !P.fly && !P.claim; }, end() { const b = to(); if (b) b.force = null; } }),
-    dribble: (who, at, dur = .8, stop) => ({ by:who, start() { this.a = who(); if (!this.a) return true; if (stop && stop(this.a)) return true; P.owner = this.a; P.att = this.a.k; P.spot = null; P.claim = null; const bb = P.ball; if (!P.fly && dist(this.a, bb) > 1.2) { const dd = dist(this.a, bb) || 1; bb.x = this.a.x + (bb.x - this.a.x) / dd * 1.2; bb.y = this.a.y + (bb.y - this.a.y) / dd * 1.2; } this.p = at(this.a); this.a.force = { x:this.p.x, y:this.p.y, v:.8 }; this.left = dur; },
+    dribble: (who, at, dur = .8, stop) => ({ by:who, start() { this.a = who(); if (!this.a) return true; if (stop && stop(this.a)) return true; P.owner = this.a; P.att = this.a.k; P.spot = null; P.claim = null; const bb = P.ball; if (!P.fly && dist(this.a, bb) > 1.2 && dist(this.a, bb) < 6) { const dd = dist(this.a, bb) || 1; bb.x = this.a.x + (bb.x - this.a.x) / dd * 1.2; bb.y = this.a.y + (bb.y - this.a.y) / dd * 1.2; } this.p = at(this.a); this.a.force = { x:this.p.x, y:this.p.y, v:.8 }; this.left = dur; },
       update(dt) { this.left -= dt; return this.left <= 0 || dist(this.a, this.p) < 1 || !!(stop && stop(this.a)); }, end() { if (this.a) this.a.force = null; } }),
     carry: (at, spd = 26) => ({ start() {
       const e = at(), d = dist(P.ball, e); P.owner = null; P.claim = null;
@@ -1788,7 +1788,7 @@ function create(m, kit, hooks) {
   function reach(a) {
     if (P.owner === a) return true;
     if (P.fly) return false;
-    if (P.spot) { a.force = { x:P.ball.x, y:P.ball.y, v:dist(a, P.ball) > 10 ? 1.2 : 1.5 }; if (dist(a, P.ball) >= 1.8) return false; a.force = null; return true; }
+    if (P.spot) { a.force = { x:P.ball.x, y:P.ball.y, v:dist(a, P.ball) > 10 ? 1.2 : 1.5 }; if (dist(a, P.ball) >= 1.8) return false; a.force = null; P.spot = null; P.owner = a; P.claim = null; P.att = a.k; return true; }
     a.force = { x:P.ball.x, y:P.ball.y, v:dist(a, P.ball) > 10 ? 1.2 : 1.5 };
     if (dist(a, P.ball) >= (P.owner && P.owner.k !== a.k ? 2.7 : 1.8)) return false; // desarme: alcance maior, para não ficar só empurrando
     if (P.owner && P.owner.k !== a.k) P.owner.down = .35;
@@ -1882,7 +1882,7 @@ function create(m, kit, hooks) {
     const k = act.k, a = man(k, act.pid), side = Math.random() < .5 ? -1 : 1, cx = goalX(k) - dir(k) * .6, cy = side < 0 ? .8 : WID - .8;
     let taker, tgt;
     const edge = { x:goalX(k) - dir(k) * 7, y:side < 0 ? 4 : WID - 4 };
-    return [...clearance(k), S.win(k), S.dribble(() => P.owner, () => edge, 6), S.call(() => say(_t("Escanteio!"), 'y')), S.call(() => { const r = arrangeCorner(k, side, a); taker = r.taker; tgt = a; taker.force = { x:cx, y:cy, v:1.6 }; }),
+    return [...clearance(k), S.win(k), S.dribble(() => P.owner || nearest(outfield(k), P.ball), () => edge, 12), S.call(() => say(_t("Escanteio!"), 'y')), S.call(() => { const r = arrangeCorner(k, side, a); taker = r.taker; tgt = a; taker.force = { x:cx, y:cy, v:1.6 }; }),
       S.carry(() => ({ x:cx, y:cy }), 13), S.settle(3, 6), S.wait(.2),
       S.pass(() => taker, () => a, { high:true, z1:2, jump:'head', at:() => ({ x:a.x + dir(k) * .8, y:a.y }) }),
       S.call(() => { all().forEach(p => p.force = null); P.queue.unshift(S.shot(() => a, act.res, { kind:'head', free:true }), S.call(act.reb && act.reb.res === 'goal' ? () => {} : reveal), ...aftermath(k, a, act)); })];
