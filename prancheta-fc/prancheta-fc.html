@@ -402,6 +402,9 @@ body.incup::before{content:"";position:fixed;inset:0;pointer-events:none;z-index
 .tcap{text-align:center;margin:2px 0 10px}.tcap h3{margin:0;font:800 24px "Barlow Condensed",Inter,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 8px #000}.tcap small{color:#e6d9b0}
 .hall .tgrid{background:#000a;border-radius:14px;padding:8px 4px 2px}
 .vitrine{text-align:center;margin-top:10px}.vitrine img{width:150px;height:auto;filter:drop-shadow(0 8px 10px #000c)}.vitrine small{display:block;color:#e6d9b0;margin-top:-4px}
+/* títulos dos cartões (Clube: Finanças/Estrutura/Diretoria) em destaque */
+.card>h3:first-child{color:var(--gold,#ffc93c);font-size:18px;letter-spacing:.4px;text-shadow:0 0 14px #ffc93c44;padding:2px 0 8px 12px;margin-bottom:10px;position:relative;border-bottom:1px solid #ffc93c33}
+.card>h3:first-child::before{content:"";position:absolute;left:0;top:3px;bottom:11px;width:4px;border-radius:3px;background:linear-gradient(180deg,var(--acc),var(--cyan,#4fd8ff));box-shadow:0 0 10px var(--acc)}
 body{padding-top:env(safe-area-inset-top)}
 .top{top:env(safe-area-inset-top)}
 </style>
