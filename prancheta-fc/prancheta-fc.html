@@ -35,7 +35,7 @@ button.wide{width:100%;font-size:17px;min-height:50px;font-family:'Barlow Conden
 select,input,textarea{background:#08150f;border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-height:38px}
 .top{position:sticky;top:0;z-index:20;background:#07110dee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{padding:8px 12px}
-.badge{width:38px;height:44px;flex:none;display:grid;place-items:center;font:800 14px 'Barlow Condensed',sans-serif;clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);padding-bottom:6px}
+.badge{width:38px;height:44px;flex:none;display:block;filter:drop-shadow(0 2px 3px #0009)}
 .badge.lg{width:64px;height:74px;font-size:23px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0a1712f5;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{background:none;border:0;border-radius:0;font-size:10.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0}
@@ -2671,7 +2671,15 @@ function loadSaved() { try { const s = localStorage.getItem(KEY); const o = s ? 
 function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
 function modal(html) { closeModal(); const d = document.createElement('div'); d.className = 'modal'; d.innerHTML = `<div class="sheet" role="dialog">${html}<button class="wide" data-a="close" style="margin-top:10px">${_t("Fechar")}</button></div>`; d.addEventListener('click', e => { if (e.target === d) closeModal(); }); document.body.appendChild(d); }
 const closeModal = () => document.querySelectorAll('.modal').forEach(x => x.remove());
-const badge = (c, lg) => `<span class="badge${lg ? ' lg' : ''}" style="background:linear-gradient(135deg,${c.c1} 62%,${c.c2} 62%);color:${c.c2};text-shadow:0 1px 3px ${c.c1},0 0 3px ${c.c1}">${c.tag}</span>`;
+let _bid = 0;
+const _lum = h => { const n = parseInt(String(h).slice(1, 7), 16) || 0; return (.299 * (n >> 16 & 255) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+const _hs = t => { let h = 7; for (const ch of String(t)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const CREST_SHAPE = ['M8 6H92V66C92 92 70 106 50 112C30 106 8 92 8 66Z', 'M4 58a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z', 'M14 6H86L96 40V70L50 112L4 70V40Z', 'M10 6H90V58C90 84 66 98 50 112C34 98 10 84 10 58Z', 'M6 6H94V74Q94 98 50 112Q6 98 6 74Z'];
+const CREST_PAT = ['M20 0h15v116H20zM50 0h15v116H50zM80 0h15v116H80z', 'M0 8h100v14H0zM0 78h100v14H0zM0 100h100v14H0z', 'M0 0H30L100 92V116H72L0 28Z', 'M0 28L50 68L100 28V50L50 90L0 50Z', 'M50 0H100V116H50Z', 'M42 0h16v116H42zM0 50h100v16H0z', 'M0 0H50V58H0zM50 58H100V116H50Z', ''];
+const badge = (c, lg) => {
+  const h = _hs(c.tag + '|' + c.c1 + c.c2), sh = CREST_SHAPE[h % 5], pt = CREST_PAT[(h >>> 3) % 8], id = 'cr' + (++_bid), tx = _lum(c.c1) > .55 ? '#111' : '#fff', tag = esc(String(c.tag)), fs = tag.length <= 3 ? 30 : tag.length === 4 ? 24 : 20;
+  return `<svg class="badge${lg ? ' lg' : ''}" viewBox="0 0 100 116" role="img" aria-label="${esc(c.name || c.tag)}"><defs><clipPath id="${id}"><path d="${sh}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="116" fill="${c.c1}"/><path d="${pt}" fill="${c.c2}"/><rect y="44" width="100" height="34" fill="${c.c1}"/><rect y="44" width="100" height="3" fill="${c.c2}"/><rect y="75" width="100" height="3" fill="${c.c2}"/>${h % 3 === 0 ? `<path d="M50 84l3.5 7.5 8-.8-5 6.4 3 7.4-9.5-4-9.5 4 3-7.4-5-6.4 8 .8z" fill="${c.c2}" transform="translate(0 -4) scale(1) "/>` : ''}<text x="50" y="${69 + (fs < 30 ? 1 : 0)}" text-anchor="middle" font-family="Barlow Condensed,Inter,sans-serif" font-weight="800" font-size="${fs}" fill="${tx}">${tag}</text></g><path d="${sh}" fill="none" stroke="${c.c2}" stroke-width="6" clip-path="url(#${id})"/><path d="${sh}" fill="none" stroke="#0007" stroke-width="2"/></svg>`;
+};
 
 /* bandeiras pequenas em SVG (emoji de bandeira não aparece no Windows) */
 const FLAGS = {
