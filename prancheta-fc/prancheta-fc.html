@@ -3145,7 +3145,7 @@ function playRound() {
 
 const jobCard = c => {
   const S = G(); if (!c.offers || !c.offers.length || S.round >= 12) return '';
-  return `<div class="card" style="border-color:#c6f43255"><h3>${_t("Propostas de outros clubes")}</h3><p class="sm mut" style="margin:4px 0 8px">${_t("Seu trabalho chamou atenção. Se aceitar, você deixa o {0}.",[esc(c.name)])}</p>${c.offers.map(id => `<button class="wide" style="margin-top:6px" data-a="takejob" data-id="${c.id}:${id}">${esc(S.clubs[id].name)} · ${_t("Série {0}",['ABCD'[S.clubs[id].div]])} · ${_t("força")} ${Math.round(S.clubs[id].rep)}</button>`).join('')}</div>`;
+  return `<div class="card" style="border-color:#c6f43255"><h3>${_t("Propostas de outros clubes")}</h3><p class="sm mut" style="margin:4px 0 8px">${_t("Seu trabalho chamou atenção. Se aceitar, você deixa o {0}.",[esc(c.name)])}</p>${c.offers.map(id => `<div class="row" style="margin-top:6px;gap:6px"><button class="pri grow" data-a="takejob" data-id="${c.id}:${id}">${esc(S.clubs[id].name)} · ${_t("Série {0}",['ABCD'[S.clubs[id].div]])} · ${_t("força")} ${Math.round(S.clubs[id].rep)}</button><button data-a="rejjob" data-id="${c.id}:${id}">${_t("Recusar")}</button></div>`).join('')}</div>`;
 };
 const cupBanner = c => {
   const d = E.cupPending(); if (!d || !cupFx(c)) return '';
@@ -3429,6 +3429,7 @@ const A = {
   continue: () => { E.S = loadSaved(); handoff = false; screen = 'menu'; tab = 'home'; render(); },
   menu: () => { save(); E.S = null; screen = 'menu'; render(); },
   rules,
+  rejjob: id => { const [f, t] = id.split(':').map(Number), cl = G().clubs[f]; if (cl && cl.offers) { cl.offers = cl.offers.filter(x => x !== t); if (!cl.offers.length) cl.offers = null; } save(); render(); },
   takejob: id => { const [f, t] = id.split(':').map(Number), S = G(), from = S.clubs[f].name; if (E.switchCoach(f, t)) { closeModal(); S.turn = 0; tab = 'home'; save(); render(); toast(_t('Você assumiu o {0}.', [S.clubs[t].name])); } },
   advance: () => {
     const S = G(); sel = null;
